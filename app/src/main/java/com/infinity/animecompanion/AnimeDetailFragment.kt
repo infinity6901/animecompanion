@@ -60,8 +60,58 @@ class AnimeDetailFragment : DialogFragment() {
         if (item.nextAiringEpisode.isNotBlank()) {
             metaCol.addView(TextView(ctx).apply { text = "Next: ${item.nextAiringEpisode}"; setTextColor(Color.parseColor("#FFB300")); textSize = 13f; setPadding(0, dp(6), 0, 0) })
         }
+        if (item.seasonYear != null || item.season.isNotBlank()) {
+            metaCol.addView(TextView(ctx).apply { text = "Season ${item.season.takeIf { it.isNotBlank() } ?: item.seasonYear?.toString()}"; setTextColor(Color.parseColor("#D7B8FF")); textSize = 13f; setPadding(0, dp(6), 0, 0) })
+        }
         row.addView(metaCol)
         content.addView(row)
+
+        // Season / episode rail (shaped to AndroidShowsBrowse season fields)
+        content.addView(TextView(ctx).apply { text = "Seasons & episodes"; setTextColor(Color.WHITE); textSize = 18f; typeface = Typeface.DEFAULT_BOLD; setPadding(0, dp(20), 0, dp(10)) })
+        val seasonRow = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; setPadding(0, 0, 0, dp(10)) }
+        val seasonCard = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(color(R.color.surface))
+            setPadding(dp(14), dp(12), dp(14), dp(12))
+        }
+        seasonCard.addView(TextView(ctx).apply { text = "Seasons"; setTextColor(color(R.color.text_dim)); textSize = 12f; setPadding(0, 0, 0, dp(4)) })
+        seasonCard.addView(TextView(ctx).apply { text = item.seasonYear?.toString() ?: "—"; setTextColor(Color.WHITE); textSize = 20f; typeface = Typeface.DEFAULT_BOLD })
+        seasonCard.addView(TextView(ctx).apply { text = if (item.episodes != null) "${item.episodes} episodes" else "—"; setTextColor(color(R.color.text_dim)); textSize = 13f; setPadding(0, dp(4), 0, 0) })
+        seasonRow.addView(seasonCard, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+
+        val voteCard = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(color(R.color.surface))
+            setPadding(dp(14), dp(12), dp(14), dp(12))
+        }
+        voteCard.addView(TextView(ctx).apply { text = "User score"; setTextColor(color(R.color.text_dim)); textSize = 12f; setPadding(0, 0, 0, dp(4)) })
+        voteCard.addView(TextView(ctx).apply { text = item.averageScore?.let { "$it%" } ?: "—"; setTextColor(Color.parseColor("#7CFFB2")); textSize = 20f; typeface = Typeface.DEFAULT_BOLD })
+        voteCard.addView(TextView(ctx).apply { text = "AniList community score"; setTextColor(color(R.color.text_dim)); textSize = 12f; setPadding(0, dp(4), 0, 0) })
+        seasonRow.addView(voteCard, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        content.addView(seasonRow)
+
+        // Three-by-three character grid placeholder (shaped to recovered AndroidThreeByThreeCharacterShows)
+        content.addView(TextView(ctx).apply { text = "Three by three"; setTextColor(Color.WHITE); textSize = 18f; typeface = Typeface.DEFAULT_BOLD; setPadding(0, dp(20), 0, dp(10)) })
+        val threeByThree = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
+        repeat(3) { i ->
+            val cell = LinearLayout(ctx).apply {
+                orientation = LinearLayout.VERTICAL
+                setBackgroundColor(color(R.color.surface2))
+                setPadding(dp(8), dp(8), dp(8), dp(8))
+                val lp = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f); lp.marginEnd = dp(8); layoutParams = lp
+            }
+            cell.addView(ImageView(ctx).apply {
+                layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(100))
+                scaleType = ImageView.ScaleType.CENTER_CROP
+                setBackgroundColor(color(R.color.surface))
+                setImageResource(R.drawable.ic_tab_home)
+            })
+            cell.addView(TextView(ctx).apply { text = "Character ${i + 1}"; setTextColor(Color.WHITE); textSize = 13f; typeface = Typeface.DEFAULT_BOLD; setPadding(0, dp(6), 0, 0) })
+            cell.addView(TextView(ctx).apply { text = "Recovered slot"; setTextColor(color(R.color.text_dim)); textSize = 11f; setPadding(0, dp(2), 0, 0) })
+            threeByThree.addView(cell)
+        }
+        content.addView(threeByThree)
+        content.addView(TextView(ctx).apply { text = "Character grid shows the three shows most associated with each character (recovered AndroidThreeByThreeCharacterShows shape). Full data requires the original backend."; setTextColor(color(R.color.text_dim)); textSize = 11f; setPadding(0, dp(6), 0, dp(8)) })
 
         // List controls
         content.addView(TextView(ctx).apply { text = "Your list"; setTextColor(Color.WHITE); textSize = 18f; typeface = Typeface.DEFAULT_BOLD; setPadding(0, dp(20), 0, dp(10)) })
