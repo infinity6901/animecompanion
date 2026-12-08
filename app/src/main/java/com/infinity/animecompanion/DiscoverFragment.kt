@@ -50,14 +50,12 @@ class DiscoverFragment : Fragment() {
         searchRow.addView(input); searchRow.addView(go)
         header.addView(searchRow)
 
-        // Top-level browse chips (Trending / Seasonal / Popular)
         val topChips = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; setPadding(0, dp(10), 0, 0) }
         fun topChip(label: String): Button = Button(ctx).apply { text = label; textSize = 12f }
         val bTrending = topChip("Trending"); val bSeasonal = topChip("Seasonal"); val bPopular = topChip("Popular")
         topChips.addView(bTrending); topChips.addView(bSeasonal); topChips.addView(bPopular)
         header.addView(topChips)
 
-        // Genre / trait filter chips (recovered browseTraits / traitIds shape)
         header.addView(TextView(ctx).apply {
             text = "Filter by genre / trait"; setTextColor(Color.parseColor("#D7B8FF")); textSize = 13f; typeface = Typeface.DEFAULT_BOLD
             setPadding(dp(4), dp(14), dp(4), dp(6))
@@ -74,8 +72,6 @@ class DiscoverFragment : Fragment() {
                 b.setTextColor(if (isSel) Color.WHITE else Color.parseColor("#D7D0E0"))
             }
         }
-
-        fun load(label: String, fn: () -> List<AnimeItem>) { showLoading(); exec.execute { val r = fn(); main.post { if (isAdded) show(r, label) } } }
 
         TRAIT_CHIPS.forEach { (label, accent) ->
             val b = Button(ctx).apply {
@@ -111,6 +107,7 @@ class DiscoverFragment : Fragment() {
             }
             items.forEach { item -> listLayout.addView(animeRow(item)) }
         }
+        fun load(label: String, fn: () -> List<AnimeItem>) { showLoading(); exec.execute { val r = fn(); main.post { if (isAdded) show(r, label) } } }
 
         bTrending.setOnClickListener { load("Trending now") { AniListApi.trending() } }
         bSeasonal.setOnClickListener { load("Seasonal") { AniListApi.seasonal() } }
@@ -153,7 +150,7 @@ class DiscoverFragment : Fragment() {
             isClickable = true; isFocusable = true; setOnClickListener { (activity as? MainActivity)?.openAnime(item) }
             val img = ImageView(ctx).apply { layoutParams = LinearLayout.LayoutParams(dp(72), dp(100)); scaleType = ImageView.ScaleType.CENTER_CROP; setBackgroundColor(color(R.color.surface2)) }
             ImageLoader.load(img, item.coverImage); addView(img)
-            val col = LinearLayout(ctx).apply { orientation = LinearLayout.Vertical; setPadding(dp(12), 0, 0, 0); layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f) }
+            val col = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(12), 0, 0, 0); layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f) }
             col.addView(TextView(ctx).apply { text = item.title; setTextColor(Color.WHITE); textSize = 15f; typeface = Typeface.DEFAULT_BOLD; maxLines = 2 })
             val meta = listOfNotNull(item.format.takeIf { it.isNotBlank() }, item.seasonYear?.toString(), item.season.takeIf { it.isNotBlank() }, item.episodes?.let { "$it eps" }, item.averageScore?.let { "★ ${it}%" }).joinToString(" • ")
             col.addView(TextView(ctx).apply { text = meta; setTextColor(color(R.color.text_dim)); textSize = 12f; setPadding(0, dp(4), 0, 0) })
