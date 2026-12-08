@@ -20,6 +20,7 @@ class MainActivity : AppCompatActivity() {
                 R.id.nav_mylist -> show(MyListFragment())
                 R.id.nav_games -> show(GamesFragment())
                 R.id.nav_more -> show(MoreFragment())
+                R.id.nav_profile -> show(ProfileFragment())
                 else -> false
             }
         }

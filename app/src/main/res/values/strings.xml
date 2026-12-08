@@ -7,6 +7,7 @@
     <string name="tab_mylist">My List</string>
     <string name="tab_games">Games</string>
     <string name="tab_more">More</string>
+    <string name="tab_profile">Profile</string>
 
     <!-- Home -->
     <string name="home_title">Anime.com</string>
