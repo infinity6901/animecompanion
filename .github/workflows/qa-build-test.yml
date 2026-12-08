@@ -1,0 +1,559 @@
+name: QA - Build, Test & Release
+
+# Adapted for AnimeDotCom Reborn (com.infinity.animecompanion).
+# Implements an automated QA pipeline (CI-safe parts only):
+#
+#   plan           Decide what to run (version, flags, release tag)
+#   verify         Gate 1: deps, Kotlin/Java compile, resources, manifest, debug APK, unit tests, lint, static-review hints
+#   build-release  Release APK (R8 optional) + signature check
+#   device-tests   Stage 2 (emulator): install/cold launch, background/foreground, rotation, lock/unlock,
+#                  process restart, monkey smoke, crash/ANR detection, logcat capture
+#   report         QA report + failure report (PASS / FAIL / PARTIAL / NOT RUN) + artifacts
+#   release        Optional: GitHub Release with APKs
+#
+# What cannot run in CI (real device/human/audio/hardware/perf stress) is reported as NOT RUN.
+# No test is marked PASS unless it actually executed and passed.
+#
+# Signing: REQUIRED for this workflow (same key signs debug + release every time).
+# Repo secrets (either naming scheme supported):
+#   SIGN_KEY or SIGNING_KEY            (base64 .jks / .keystore)
+#   ALIAS                                (key alias)
+#   KEY_PASSWORD                         (key password)
+#   KEY_STORE_PASSWORD                   (store password)
+#
+# Local keystore copy (this machine): C:\SOUGATA\keys\animecompanion\
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_release:
+        description: 'Also build the release APK'
+        type: boolean
+        default: true
+      run_device_tests:
+        description: 'Run emulator tests (install/launch/lifecycle/crash scan)'
+        type: boolean
+        default: true
+      lifecycle_cycles:
+        description: 'Repeat count for emulator background/rotate/lock cycles'
+        type: number
+        default: 5
+      strict_lint:
+        description: 'Fail the run when Android Lint reports errors'
+        type: boolean
+        default: false
+      publish_release:
+        description: 'Publish a GitHub Release with the APKs'
+        type: boolean
+        default: true
+      release_tag:
+        description: 'Release tag (empty = v<versionName>-r<run_number>)'
+        type: string
+        default: ''
+      prerelease:
+        description: 'Mark the release as a pre-release'
+        type: boolean
+        default: false
+
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: qa-build-test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  plan:
+    name: Plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version_name: ${{ steps.plan.outputs.version_name }}
+      version_code: ${{ steps.plan.outputs.version_code }}
+      build_release: ${{ steps.plan.outputs.build_release }}
+      run_device: ${{ steps.plan.outputs.run_device }}
+      cycles: ${{ steps.plan.outputs.cycles }}
+      strict_lint: ${{ steps.plan.outputs.strict_lint }}
+      publish: ${{ steps.plan.outputs.publish }}
+      release_tag: ${{ steps.plan.outputs.release_tag }}
+      prerelease: ${{ steps.plan.outputs.prerelease }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Decide what to run
+        id: plan
+        env:
+          IN_BUILD_RELEASE: ${{ inputs.build_release }}
+          IN_RUN_DEVICE: ${{ inputs.run_device_tests }}
+          IN_CYCLES: ${{ inputs.lifecycle_cycles }}
+          IN_STRICT_LINT: ${{ inputs.strict_lint }}
+          IN_PUBLISH: ${{ inputs.publish_release }}
+          IN_TAG: ${{ inputs.release_tag }}
+          IN_PRERELEASE: ${{ inputs.prerelease }}
+        run: |
+          BUILD_RELEASE="${IN_BUILD_RELEASE:-true}"
+          RUN_DEVICE="${IN_RUN_DEVICE:-true}"
+          CYCLES="${IN_CYCLES:-5}"
+          STRICT="${IN_STRICT_LINT:-false}"
+          PUBLISH="${IN_PUBLISH:-true}"
+          PRERELEASE="${IN_PRERELEASE:-false}"
+          # Publishing needs a release APK.
+          [ "$PUBLISH" = "true" ] && BUILD_RELEASE=true
+
+          VERSION_NAME=$(grep -oP 'versionName\s*=\s*"\K[^"]+' app/build.gradle.kts | head -1)
+          VERSION_CODE=$(grep -oP 'versionCode\s*=\s*\K[0-9]+' app/build.gradle.kts | head -1)
+          TAG="$IN_TAG"
+          [ -z "$TAG" ] && TAG="v${VERSION_NAME}-r${GITHUB_RUN_NUMBER}"
+
+          {
+            echo "version_name=$VERSION_NAME"
+            echo "version_code=$VERSION_CODE"
+            echo "build_release=$BUILD_RELEASE"
+            echo "run_device=$RUN_DEVICE"
+            echo "cycles=$CYCLES"
+            echo "strict_lint=$STRICT"
+            echo "publish=$PUBLISH"
+            echo "release_tag=$TAG"
+            echo "prerelease=$PRERELEASE"
+          } >> "$GITHUB_OUTPUT"
+          echo "Plan: version=$VERSION_NAME ($VERSION_CODE) release=$BUILD_RELEASE device=$RUN_DEVICE strict_lint=$STRICT publish=$PUBLISH tag=$TAG"
+
+  verify:
+    name: "Gate 1: build + unit tests + lint"
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    outputs:
+      apk_built: ${{ steps.collect.outputs.apk_built }}
+    env:
+      VN: ${{ needs.plan.outputs.version_name }}
+      STRICT_LINT: ${{ needs.plan.outputs.strict_lint }}
+      SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+      SIGN_KEY: ${{ secrets.SIGN_KEY }}
+      ALIAS: ${{ secrets.ALIAS }}
+      KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+      KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/setup-android-build
+
+      - name: Configure signing (same key for debug + release)
+        run: |
+          set -euo pipefail
+          KEY_MATERIAL="${SIGNING_KEY:-${SIGN_KEY:-}}"
+          if [ -z "$KEY_MATERIAL" ] || [ -z "$ALIAS" ] || [ -z "$KEY_PASSWORD" ] || [ -z "$KEY_STORE_PASSWORD" ]; then
+            echo "::error::Signing secrets missing. Required: SIGNING_KEY (or SIGN_KEY), ALIAS, KEY_PASSWORD, KEY_STORE_PASSWORD."
+            exit 1
+          fi
+          mkdir -p "$RUNNER_TEMP/keystore"
+          printf '%s' "$KEY_MATERIAL" | tr -d '\n\r ' | base64 -d > "$RUNNER_TEMP/keystore/release.jks"
+          test -s "$RUNNER_TEMP/keystore/release.jks"
+          printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
+            "$RUNNER_TEMP/keystore/release.jks" "$KEY_STORE_PASSWORD" "$ALIAS" "$KEY_PASSWORD" > keystore.properties
+          echo "Signing configured."
+
+      - name: Make scripts executable
+        run: chmod +x ./gradlew .github/scripts/*.sh
+
+      - name: "1.1 Dependency resolution"
+        run: |
+          source .github/scripts/ci-step.sh
+          ci_step dependencies "Dependency resolution (debug compile classpath)" \
+            ./gradlew :app:dependencies --configuration debugCompileClasspath
+
+      - name: "1.1 Kotlin + Java compilation"
+        run: |
+          source .github/scripts/ci-step.sh
+          ci_step compile "Kotlin + Java compilation (debug)" \
+            ./gradlew :app:compileDebugKotlin :app:compileDebugJavaWithJavac --warning-mode all --stacktrace
+          mkdir -p compiler-warnings
+          touch compiler-warnings/compiler-warnings.txt
+          grep -E '^w: ' ci-logs/compile.log | sort -u > compiler-warnings/compiler-warnings.txt || true
+          grep -iE 'deprecat' compiler-warnings/compiler-warnings.txt > compiler-warnings/deprecated-api-warnings.txt || true
+          touch compiler-warnings/deprecated-api-warnings.txt
+          echo "compiler warnings: $(wc -l < compiler-warnings/compiler-warnings.txt), deprecations: $(wc -l < compiler-warnings/deprecated-api-warnings.txt)"
+
+      - name: "1.1 Resource processing + manifest validation"
+        run: |
+          source .github/scripts/ci-step.sh
+          ci_step resources "Resource processing (debug)" ./gradlew :app:processDebugResources --stacktrace
+          ci_step manifest "Manifest merge (debug)" ./gradlew :app:processDebugManifest --stacktrace
+          mkdir -p manifests
+          MM=$(find app/build -path '*merged_manifest*' -name AndroidManifest.xml | grep -i debug | head -n1 || true)
+          [ -n "$MM" ] && cp "$MM" manifests/AndroidManifest.merged.xml || true
+          ci_step manifest-content "Merged manifest declares launcher MainActivity" python3 - <<'PY'
+          import sys, xml.etree.ElementTree as ET
+          p = "manifests/AndroidManifest.merged.xml"
+          try:
+              root = ET.parse(p).getroot()
+          except Exception as e:
+              print("cannot parse merged manifest:", e); sys.exit(1)
+          ns = "{http://schemas.android.com/apk/res/android}name"
+          acts = [a.get(ns) for a in root.iter('activity')]
+          print('activities:', *acts, sep='\n  ')
+          if not any(n and n.endswith('.MainActivity') for n in acts):
+              print('MainActivity not found in merged manifest'); sys.exit(1)
+          # launcher intent
+          found = False
+          for a in root.iter('activity'):
+              if a.get(ns,'').endswith('.MainActivity'):
+                  for f in a.iter('action'):
+                      if f.get(ns) == 'android.intent.action.MAIN': found = True
+          if not found:
+              print('MAIN action for MainActivity not found'); sys.exit(1)
+          PY
+
+      - name: "1.1 Debug APK packaging"
+        run: |
+          source .github/scripts/ci-step.sh
+          ci_step debug-apk "Assemble debug APK" ./gradlew :app:assembleDebug --stacktrace
+
+      - name: Collect + verify debug APK
+        id: collect
+        run: |
+          source .github/scripts/ci-step.sh
+          mkdir -p out
+          APK=$(find app/build/outputs/apk -path "*/debug/*" -name "*.apk" | head -n1 || true)
+          if [ -n "$APK" ]; then
+            cp "$APK" "out/AnimeDotComReborn-${VN}-debug.apk"
+            echo "apk_built=true" >> "$GITHUB_OUTPUT"
+            ci_step apk-verify "Debug APK: package name + valid signature" \
+              bash .github/scripts/verify-apk.sh "out/AnimeDotComReborn-${VN}-debug.apk"
+          else
+            echo "apk_built=false" >> "$GITHUB_OUTPUT"
+            ci_record apk-verify FAIL "Debug APK was not produced"
+          fi
+
+      - name: "1.2 Automated unit tests"
+        run: |
+          source .github/scripts/ci-step.sh
+          # Project may have no unit tests yet; run task (will pass with no tests) but keep evidence.
+          ci_step unit-tests "Unit tests (debug)" ./gradlew :app:testDebugUnitTest --continue --stacktrace
+
+      - name: "1.3 Android Lint"
+        run: |
+          source .github/scripts/ci-step.sh
+          ci_step lint "Android Lint (debug)" ./gradlew :app:lintDebug --continue --stacktrace
+
+      - name: "1.3 Static review hints (heuristic, informational)"
+        if: ${{ !cancelled() }}
+        run: bash .github/scripts/static-review.sh static-review
+
+      - name: Upload unit test reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-test-reports
+          path: |
+            **/build/test-results/test*UnitTest/**
+            **/build/reports/tests/**
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Upload lint reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lint-reports
+          path: |
+            **/build/reports/lint-results*
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Upload build logs
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-logs
+          path: |
+            ci-logs/
+            ci-status/
+            compiler-warnings/
+            static-review/
+            manifests/
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Upload debug APK
+        if: ${{ !cancelled() && steps.collect.outputs.apk_built == 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: AnimeDotComReborn-debug-apk-${{ needs.plan.outputs.version_name }}
+          path: out/*.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Enforce Gate 1
+        if: ${{ !cancelled() }}
+        run: |
+          FAIL=0
+          ls ci-status/*.tsv > /dev/null 2>&1 || { echo "::error::No check results were recorded"; exit 1; }
+          for f in ci-status/*.tsv; do
+            IFS=$'\t' read -r id status rc desc < "$f"
+            [ "$status" = "FAIL" ] || continue
+            if [ "$id" = "lint" ] && [ "$STRICT_LINT" != "true" ]; then
+              echo "::warning title=Lint reported problems::$desc (not failing the run: strict_lint=false)"
+              continue
+            fi
+            echo "::error title=Gate 1 failed::$id - $desc"; FAIL=1
+          done
+          exit $FAIL
+
+  build-release:
+    name: Release APK
+    needs: [plan, verify]
+    if: needs.plan.outputs.build_release == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      VN: ${{ needs.plan.outputs.version_name }}
+      SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+      SIGN_KEY: ${{ secrets.SIGN_KEY }}
+      ALIAS: ${{ secrets.ALIAS }}
+      KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+      KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/setup-android-build
+
+      - name: Configure signing (same key for debug + release)
+        run: |
+          set -euo pipefail
+          KEY_MATERIAL="${SIGNING_KEY:-${SIGN_KEY:-}}"
+          if [ -z "$KEY_MATERIAL" ] || [ -z "$ALIAS" ] || [ -z "$KEY_PASSWORD" ] || [ -z "$KEY_STORE_PASSWORD" ]; then
+            echo "::error::Signing secrets missing. Required: SIGNING_KEY (or SIGN_KEY), ALIAS, KEY_PASSWORD, KEY_STORE_PASSWORD."
+            exit 1
+          fi
+          mkdir -p "$RUNNER_TEMP/keystore"
+          printf '%s' "$KEY_MATERIAL" | tr -d '\n\r ' | base64 -d > "$RUNNER_TEMP/keystore/release.jks"
+          test -s "$RUNNER_TEMP/keystore/release.jks"
+          printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
+            "$RUNNER_TEMP/keystore/release.jks" "$KEY_STORE_PASSWORD" "$ALIAS" "$KEY_PASSWORD" > keystore.properties
+          echo "Signing configured."
+
+      - name: Make scripts executable
+        run: chmod +x ./gradlew .github/scripts/*.sh
+
+      - name: Build release APK
+        run: |
+          source .github/scripts/ci-step.sh
+          ci_step release-apk "Assemble release APK" ./gradlew :app:assembleRelease --stacktrace
+
+          mkdir -p out
+          APK=$(find app/build/outputs/apk -path "*/release/*" -name "*.apk" | head -n1 || true)
+          if [ -z "$APK" ]; then
+            ci_record release-apk-verify FAIL "Release APK was not produced"
+          else
+            cp "$APK" "out/AnimeDotComReborn-${VN}-release.apk"
+            ci_step release-apk-verify "Release APK: package name + valid signature" \
+              bash .github/scripts/verify-apk.sh "out/AnimeDotComReborn-${VN}-release.apk"
+          fi
+          mkdir -p release-extras
+          find app/build/outputs/mapping -type f -exec cp {} release-extras/ \; 2>/dev/null || true
+
+      - name: Upload release APK
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: AnimeDotComReborn-release-apk-${{ needs.plan.outputs.version_name }}
+          path: out/*.apk
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Upload release build logs (+ mapping)
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-build-logs
+          path: |
+            ci-logs/
+            ci-status/
+            release-extras/
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Fail if the release build failed
+        if: ${{ !cancelled() }}
+        run: |
+          FAIL=0
+          for f in ci-status/*.tsv; do
+            IFS=$'\t' read -r id status rc desc < "$f"
+            [ "$status" = "FAIL" ] && { echo "::error::$id - $desc"; FAIL=1; }
+          done
+          exit $FAIL
+
+  device-tests:
+    name: "Stage 2: emulator checks"
+    needs: [plan, verify]
+    if: ${{ !cancelled() && needs.plan.outputs.run_device == 'true' && needs.verify.outputs.apk_built == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      VN: ${{ needs.plan.outputs.version_name }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/setup-android-build
+
+      - name: Download debug APK
+        uses: actions/download-artifact@v4
+        with:
+          name: AnimeDotComReborn-debug-apk-${{ needs.plan.outputs.version_name }}
+          path: apks
+
+      - name: Make scripts executable
+        run: chmod +x .github/scripts/*.sh
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Run emulator checks
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          script: bash .github/scripts/device-tests.sh apks/AnimeDotComReborn-${{ needs.plan.outputs.version_name }}-debug.apk device-out ${{ needs.plan.outputs.cycles }}
+
+      - name: Upload logcat
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: device-logcat
+          path: |
+            device-out/felicity-logcat.txt
+            device-out/logcat-crash.txt
+            device-out/final-screen.png
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Upload device test logs
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: device-test-logs
+          path: |
+            device-out/ci-logs/
+            device-out/ci-status/
+            device-out/*.txt
+            !device-out/felicity-logcat.txt
+            !device-out/logcat-crash.txt
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Enforce emulator checks
+        if: ${{ !cancelled() }}
+        run: |
+          FAIL=0
+          for f in device-out/ci-status/*.tsv; do
+            [ -e "$f" ] || { echo "::error::no emulator results were recorded"; exit 1; }
+            IFS=$'\t' read -r id status rc desc < "$f"
+            [ "$status" = "FAIL" ] && { echo "::error title=Emulator check failed::$id - $desc"; FAIL=1; }
+          done
+          exit $FAIL
+
+  report:
+    name: QA + failure report
+    needs: [plan, verify, build-release, device-tests]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Build reports
+        env:
+          VERSION_NAME: ${{ needs.plan.outputs.version_name }}
+          STRICT_LINT: ${{ needs.plan.outputs.strict_lint }}
+          JOB_RESULTS: ${{ toJSON(needs) }}
+        run: |
+          python3 .github/scripts/qa_report.py artifacts report-out
+          mkdir -p qa-report failure-report
+          cp report-out/qa-report.md qa-report/
+          cp report-out/failure-report.md failure-report/
+          { cat report-out/qa-report.md; echo; echo '---'; echo; cat report-out/failure-report.md; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload QA report
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-report
+          path: qa-report/
+          retention-days: 90
+
+      - name: Upload failure report
+        uses: actions/upload-artifact@v4
+        with:
+          name: failure-report
+          path: failure-report/
+          retention-days: 90
+
+  release:
+    name: Publish GitHub Release
+    needs: [plan, verify, build-release, device-tests, report]
+    if: >-
+      ${{ !cancelled()
+          && needs.plan.outputs.publish == 'true'
+          && needs.verify.result == 'success'
+          && needs.build-release.result == 'success'
+          && (needs.device-tests.result == 'success' || needs.device-tests.result == 'skipped') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download APKs and QA report
+        uses: actions/download-artifact@v4
+        with:
+          pattern: '{AnimeDotComReborn-debug-apk-*,AnimeDotComReborn-release-apk-*,qa-report}'
+          merge-multiple: true
+          path: release-files
+
+      - name: Write release notes
+        env:
+          VN: ${{ needs.plan.outputs.version_name }}
+          SHA: ${{ github.sha }}
+          TAG: ${{ needs.plan.outputs.release_tag }}
+        run: |
+          {
+            echo "AnimeDotCom Reborn **v${VN}** automated build from \`${SHA::7}\`."
+            echo
+            echo "> Debug and release APKs are signed with the same release key."
+            echo "> This is an offline companion app rebuilt from recovered Anime.com assets/data."
+            echo
+            echo "## QA summary"
+            echo
+            sed -n '/^## Release-readiness gates/,/^Release rule/p' release-files/qa-report.md | sed '$d' || true
+            echo
+            echo "See attached \`qa-report.md\` for the full matrix."
+          } > release-notes.md
+          ls -la release-files
+
+      - name: Create release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ needs.plan.outputs.release_tag }}
+          target_commitish: ${{ github.sha }}
+          name: AnimeDotCom Reborn ${{ needs.plan.outputs.version_name }} (build ${{ github.run_number }})
+          body_path: release-notes.md
+          generate_release_notes: true
+          prerelease: ${{ needs.plan.outputs.prerelease == 'true' }}
+          fail_on_unmatched_files: true
+          files: |
+            release-files/*.apk
+            release-files/qa-report.md
