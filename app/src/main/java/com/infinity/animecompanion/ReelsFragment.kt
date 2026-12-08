@@ -11,10 +11,16 @@ import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.*
+import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.ui.PlayerView
 
 class ReelsFragment : Fragment() {
     private var webView: WebView? = null
+    private var playerView: PlayerView? = null
+    private var exoPlayer: ExoPlayer? = null
+    private var videoMode: Boolean = false
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
@@ -47,6 +53,15 @@ class ReelsFragment : Fragment() {
             layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f)
         }
 
+        val pv = PlayerView(ctx).apply {
+            player = exoPlayer
+            useController = true
+            keepScreenOn = true
+            layoutParams = FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(280))
+            visibility = View.GONE
+        }
+        playerView = pv
+
         val wv = WebView(ctx).apply {
             layoutParams = FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
             settings.javaScriptEnabled = true
@@ -69,36 +84,33 @@ class ReelsFragment : Fragment() {
         gallery.addView(galleryCol)
 
         fun loadReel() {
+            videoMode = true
             gallery.visibility = View.GONE
-            wv.visibility = View.VISIBLE
-            // load the recovered html from assets
-            wv.loadUrl("file:///android_asset/profile-reel.html")
+            wv.visibility = View.GONE
+            pv.visibility = View.VISIBLE
+            if (exoPlayer == null) {
+                exoPlayer = ExoPlayer.Builder(ctx).build()
+                exoPlayer?.setMediaItem(androidx.media3.common.MediaItem.fromUri("file:///android_asset/stage-dark.mp4"))
+                exoPlayer?.prepare()
+                exoPlayer?.playWhenReady = true
+            } else {
+                exoPlayer?.setMediaItem(androidx.media3.common.MediaItem.fromUri("file:///android_asset/stage-dark.mp4"))
+                exoPlayer?.prepare()
+                exoPlayer?.playWhenReady = true
+            }
+            pv.player = exoPlayer
         }
         fun loadGallery() {
-            wv.visibility = View.GONE
-            gallery.visibility = View.VISIBLE
-            if (galleryCol.childCount == 0) {
-                val posters = RecoveredData.authPosters(ctx)
-                for (name in posters) {
-                    val img = ImageView(ctx).apply {
-                        adjustViewBounds = true
-                        scaleType = ImageView.ScaleType.CENTER_CROP
-                        setPadding(0, 0, 0, dp(10))
-                    }
-                    runCatching {
-                        ctx.assets.open("auth_landing/$name").use { input -> img.setImageBitmap(android.graphics.BitmapFactory.decodeStream(input)) }
-                    }
-                    galleryCol.addView(img)
-                }
-                if (posters.isEmpty()) {
-                    galleryCol.addView(TextView(ctx).apply { text = "No recovered posters found."; setTextColor(Color.WHITE) })
-                }
-            }
+            videoMode = false
+            pv.visibility = View.GONE
+            wv.visibility = View.VISIBLE
+            wv.loadUrl("file:///android_asset/profile-reel.html")
         }
 
         btnReel.setOnClickListener { loadReel() }
         btnPosters.setOnClickListener { loadGallery() }
 
+        container.addView(pv)
         container.addView(wv)
         container.addView(gallery)
         root.addView(header)
@@ -109,9 +121,18 @@ class ReelsFragment : Fragment() {
     }
 
     override fun onDestroyView() {
+        exoPlayer?.release()
+        exoPlayer = null
+        playerView = null
         webView?.apply { stopLoading(); destroy() }
         webView = null
         super.onDestroyView()
+    }
+
+    override fun onDestroy() {
+        exoPlayer?.release()
+        exoPlayer = null
+        super.onDestroy()
     }
 
     private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
