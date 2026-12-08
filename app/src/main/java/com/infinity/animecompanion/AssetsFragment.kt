@@ -94,8 +94,9 @@ class AssetsFragment : Fragment() {
                 }
                 else -> {
                     val text = ctx.assets.open(path).bufferedReader().use { it.readText() }
+                    val textContent = if (text.length > 12000) text.take(12000) + "\n\n... (truncated)" else text
                     val tv = TextView(ctx).apply {
-                        text = if (text.length > 12000) text.take(12000) + "\n\n... (truncated)" else text
+                        this.text = textContent
                         setTextColor(Color.parseColor("#F0EAF8"))
                         setBackgroundColor(Color.parseColor("#16101D"))
                         textSize = 12f
@@ -112,4 +113,5 @@ class AssetsFragment : Fragment() {
 
     private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
 }
+
 

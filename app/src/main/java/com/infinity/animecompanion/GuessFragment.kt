@@ -28,7 +28,7 @@ class GuessFragment : Fragment() {
             setBackgroundColor(Color.parseColor("#0F0A16"))
             setPadding(dp(12), dp(12), dp(12), dp(12))
         }
-        val hint = TextView(ctx).apply {
+        val hintLabel = TextView(ctx).apply {
             text = "Recovered guess pool (${all.size} characters). Search by name, alias, or franchise."
             setTextColor(Color.parseColor("#D7D0E0"))
             textSize = 14f
@@ -56,7 +56,7 @@ class GuessFragment : Fragment() {
                 adapter.submit(filtered)
             }
         })
-        root.addView(hint)
+        root.addView(hintLabel)
         root.addView(search, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         root.addView(list, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
         return root
@@ -91,3 +91,4 @@ class GuessAdapter(private var items: List<GuessCharacter>) : RecyclerView.Adapt
     private fun dp(ctx: android.content.Context, v: Int): Int = (v * ctx.resources.displayMetrics.density).toInt()
 }
 class GuessVH(v: View, val name: TextView, val meta: TextView) : RecyclerView.ViewHolder(v)
+
