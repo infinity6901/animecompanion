@@ -3,9 +3,29 @@
     <color name="bg">#101010</color>
     <color name="surface">#1A1A1A</color>
     <color name="surface2">#242424</color>
+    <color name="surface3">#2A2233</color>
     <color name="accent">#F60469</color>
+    <color name="accent_primary">#F60469</color>
+    <color name="accent_secondary">#7C4DFF</color>
+    <color name="accent_teal">#00A6A6</color>
+    <color name="accent_orange">#FF8A00</color>
     <color name="text">#FAFAFA</color>
     <color name="text_dim">#B3FFFFFF</color>
+    <color name="text_inverse">#101010</color>
     <color name="green">#2E7D5B</color>
     <color name="gold">#C89B2A</color>
+    <color name="amber">#FFB300</color>
+    <color name="red">#CF6679</color>
+    <color name="border">#3A3145</color>
+    <!-- Recovered original accent (notification_accent) -->
+    <color name="notification_accent">#fff60469</color>
+    <color name="window_background_light">#fffafafa</color>
+    <color name="exo_black_opacity_60">#98000000</color>
+    <color name="exo_black_opacity_70">#b3000000</color>
+    <color name="exo_bottom_bar_background">#b0000000</color>
+    <color name="exo_edit_mode_background_color">#fff4f3f0</color>
+    <color name="exo_styled_error_message_background">#80808080</color>
+    <color name="exo_white">#ffffff</color>
+    <color name="exo_white_opacity_70">#b3ffffff</color>
+    <color name="launcher_icon_background">#ff101010</color>
 </resources>

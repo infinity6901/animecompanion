@@ -70,6 +70,15 @@ object ListStore {
         save(context, list)
     }
 
+    fun importEntries(context: Context, entries: List<ListEntry>) {
+        val list = load(context)
+        for (entry in entries) {
+            val idx = list.indexOfFirst { it.animeId == entry.animeId }
+            if (idx >= 0) list[idx] = entry else list.add(0, entry)
+        }
+        save(context, list)
+    }
+
     fun remove(context: Context, animeId: Int) {
         val list = load(context).filter { it.animeId != animeId }
         save(context, list)

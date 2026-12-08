@@ -3,9 +3,20 @@
         <item name="colorPrimary">#F60469</item>
         <item name="colorOnPrimary">#FFFFFF</item>
         <item name="colorSecondary">#F60469</item>
+        <item name="colorSecondaryContainer">#2A2233</item>
+        <item name="colorOnSecondaryContainer">#FAFAFA</item>
         <item name="android:statusBarColor">#101010</item>
         <item name="android:navigationBarColor">#101010</item>
         <item name="android:windowBackground">#101010</item>
         <item name="android:windowLightStatusBar">false</item>
+        <item name="materialButtonStyle">@style/Widget.AnimeReborn.Button</item>
+    </style>
+
+    <style name="Widget.AnimeReborn.Button" parent="Widget.Material3.Button">
+        <item name="cornerRadius">8dp</item>
+    </style>
+
+    <style name="DialogWindowTheme" parent="">
+        <item name="android:windowClipToOutline">false</item>
     </style>
 </resources>

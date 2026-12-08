@@ -28,7 +28,14 @@ class MainActivity : AppCompatActivity() {
     fun openTab(id: Int) { b.bottomNav.selectedItemId = id }
 
     fun openAnime(item: AnimeItem) {
-        AnimeDetailDialog.newInstance(item).show(supportFragmentManager, "anime_detail")
+        AnimeDetailFragment.newInstance(item).show(supportFragmentManager, "anime_detail")
+    }
+
+    fun openProfile() {
+        supportFragmentManager.beginTransaction()
+            .replace(R.id.content, MoreFragment()) // placeholder until ProfileFragment exists
+            .addToBackStack(null)
+            .commit()
     }
 
     private fun show(f: Fragment): Boolean {
