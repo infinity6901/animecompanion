@@ -1,5 +1,6 @@
 package com.infinity.animecompanion
 
+import android.content.Context
 import android.graphics.Color
 import android.graphics.Typeface
 import android.os.Bundle
@@ -55,13 +56,29 @@ class ProfileFragment : Fragment() {
         }
         root.addView(taste)
 
-        val btn = Button(ctx).apply { text = "Dress up avatar" }
-        btn.setOnClickListener {
-            // Cycle through full-outfit presets
-            val presets = listOf(R.drawable.avatar_category_full_outfit, R.drawable.avatar_category_full_outfit)
-            avatarImg.setImageResource(presets[0])
+        val btnRow = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
+        val btnDress = Button(ctx).apply { text = "Dress up avatar" }
+        val btnReset = Button(ctx).apply { text = "Reset look" }
+        btnRow.addView(btnDress); btnRow.addView(btnReset)
+        root.addView(btnRow)
+
+        var lookIndex = 0
+        val looks = listOf(
+            R.drawable.avatar_category_full_outfit,
+            R.drawable.avatar_category_skin,
+            R.drawable.avatar_category_eye,
+            R.drawable.avatar_category_hair,
+            R.drawable.avatar_category_hat,
+            R.drawable.avatar_category_jacket,
+            R.drawable.avatar_category_pants,
+            R.drawable.avatar_category_shoe
+        )
+        fun applyLook(i: Int) {
+            lookIndex = i
+            avatarImg.setImageResource(looks[i])
         }
-        root.addView(btn)
+        btnDress.setOnClickListener { applyLook((lookIndex + 1) % looks.size) }
+        btnReset.setOnClickListener { applyLook(0) }
 
         return root
     }

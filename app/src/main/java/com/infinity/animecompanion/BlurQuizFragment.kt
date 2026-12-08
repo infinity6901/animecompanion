@@ -67,10 +67,6 @@ class BlurQuizFragment : Fragment() {
             status.text = "Character guess round started."
         }
 
-        fun loadChibiBitmap(): Bitmap? = try {
-            ctx.assets.open("spine/chibi_2.png").use { input -> BitmapFactory.decodeStream(input) }
-        } catch (e: Exception) { null }
-
         guessBtn.setOnClickListener {
             val guess = input.text.toString().trim()
             attempts++

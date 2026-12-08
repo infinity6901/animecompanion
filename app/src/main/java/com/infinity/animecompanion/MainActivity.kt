@@ -12,7 +12,7 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         b = ActivityMainBinding.inflate(layoutInflater)
         setContentView(b.root)
-        if (savedInstanceState == null) show(HomeFragment())
+        if (savedInstanceState == null) { show(HomeFragment()) }
         b.bottomNav.setOnItemSelectedListener { item ->
             when (item.itemId) {
                 R.id.nav_home -> show(HomeFragment())
@@ -34,7 +34,7 @@ class MainActivity : AppCompatActivity() {
 
     fun openProfile() {
         supportFragmentManager.beginTransaction()
-            .replace(R.id.content, MoreFragment()) // placeholder until ProfileFragment exists
+            .replace(R.id.content, ProfileFragment())
             .addToBackStack(null)
             .commit()
     }
