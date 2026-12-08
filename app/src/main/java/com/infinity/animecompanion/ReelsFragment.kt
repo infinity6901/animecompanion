@@ -103,7 +103,8 @@ class ReelsFragment : Fragment() {
         fun loadGallery() {
             videoMode = false
             pv.visibility = View.GONE
-            wv.visibility = View.VISIBLE
+            wv.visibility = View.GONE
+            gallery.visibility = View.VISIBLE
             wv.loadUrl("file:///android_asset/profile-reel.html")
         }
 
