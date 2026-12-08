@@ -2,11 +2,11 @@ package com.infinity.animecompanion
 
 import android.graphics.Color
 import android.os.Bundle
-import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.*
+import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 
 class PuzzleFragment : Fragment() {
@@ -21,100 +21,96 @@ class PuzzleFragment : Fragment() {
         valid = RecoveredData.puzzleGuesses(ctx).toMutableSet().also { set -> answers.forEach { set.add(it) } }
         target = answers.firstOrNull() ?: "HERBS"
 
+        val scroll = ScrollView(ctx).apply { setBackgroundColor(color(R.color.bg)) }
         val root = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(Color.parseColor("#0F0A16"))
             setPadding(dp(16), dp(16), dp(16), dp(24))
         }
         val title = TextView(ctx).apply {
             text = "Apothecary Word Puzzle"
-            setTextColor(Color.WHITE); textSize = 22f
+            setTextColor(Color.WHITE); textSize = 24f
+            typeface = android.graphics.Typeface.DEFAULT_BOLD
         }
-        val subtitle = TextView(ctx).apply {
-            text = "Recovered puzzle data from Anime.com. Guess the 5-letter word."
-            setTextColor(Color.parseColor("#D7D0E0")); textSize = 14f
+        val sub = TextView(ctx).apply {
+            text = "Recovered from the original Anime.com game assets. Guess the 5-letter word in 6 tries."
+            setTextColor(color(R.color.text_dim)); textSize = 14f
             setPadding(0, dp(6), 0, dp(12))
         }
-        val status = TextView(ctx).apply {
-            setTextColor(Color.parseColor("#F0EAF8")); textSize = 14f
-            setPadding(0, 0, 0, dp(8))
-        }
-        val grid = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
+        val board = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
         val input = EditText(ctx).apply {
-            hint = "Enter 5 letters"; setHintTextColor(Color.parseColor("#88FFFFFF"))
-            setTextColor(Color.WHITE); setBackgroundColor(Color.parseColor("#221A2E"))
-            setPadding(dp(12), dp(12), dp(12), dp(12))
-            filters = arrayOf(android.text.InputFilter.LengthFilter(5))
-            isSingleLine = true
+            hint = "Enter 5 letters"; setHintTextColor(Color.parseColor("#88FFFFFF")); setTextColor(Color.WHITE)
+            setSingleLine(true); setBackgroundColor(color(R.color.surface)); setPadding(dp(12), dp(10), dp(12), dp(10))
         }
+        val status = TextView(ctx).apply { setTextColor(Color.parseColor("#FFD6A8")); textSize = 14f; setPadding(0, dp(8), 0, dp(8)) }
         val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
-        val submit = Button(ctx).apply { text = "Guess" }
-        val newBtn = Button(ctx).apply { text = "New Word" }
-        val reveal = Button(ctx).apply { text = "Reveal" }
-        row.addView(submit)
-        row.addView(newBtn)
-        row.addView(reveal)
+        val guessBtn = Button(ctx).apply { text = "Guess" }
+        val newBtn = Button(ctx).apply { text = "New word" }
+        row.addView(guessBtn); row.addView(newBtn)
 
-        fun refreshGrid() {
-            grid.removeAllViews()
-            for (word in attempts) {
-                val line = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_HORIZONTAL }
-                for (i in 0 until 5) {
-                    val ch = word[i].toString()
-                    val tv = TextView(ctx).apply {
+        fun renderBoard() {
+            board.removeAllViews()
+            for (i in 0 until 6) {
+                val word = attempts.getOrNull(i) ?: ""
+                val line = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; setPadding(0, dp(4), 0, dp(4)) }
+                for (c in 0 until 5) {
+                    val ch = word.getOrNull(c)?.toString() ?: ""
+                    val cell = TextView(ctx).apply {
                         text = ch
-                        gravity = Gravity.CENTER
-                        textSize = 20f
-                        setTextColor(Color.WHITE)
-                        setPadding(0, dp(10), 0, dp(10))
-                        layoutParams = LinearLayout.LayoutParams(dp(46), dp(46)).apply { setMargins(dp(4), dp(4), dp(4), dp(4)) }
-                        setBackgroundColor(when {
-                            target[i] == word[i] -> Color.parseColor("#2E7D5B")
-                            target.contains(word[i]) -> Color.parseColor("#A07A1A")
-                            else -> Color.parseColor("#3A3147")
-                        })
+                        gravity = android.view.Gravity.CENTER
+                        setTextColor(Color.WHITE); textSize = 20f
+                        typeface = android.graphics.Typeface.DEFAULT_BOLD
+                        width = dp(48); height = dp(48)
+                        setBackgroundColor(tileColor(word, c, target))
                     }
-                    line.addView(tv)
+                    val lp = LinearLayout.LayoutParams(dp(48), dp(48)); lp.marginEnd = dp(6); cell.layoutParams = lp
+                    line.addView(cell)
                 }
-                grid.addView(line)
+                board.addView(line)
             }
-            status.text = "Attempts: ${attempts.size}/6  •  Answer pool: ${answers.size} words"
         }
 
-        fun reset(newTarget: String? = null) {
+        fun reset() {
             attempts.clear()
-            target = newTarget ?: (answers.randomOrNull() ?: "HERBS")
+            target = if (answers.isNotEmpty()) answers.random() else "HERBS"
+            status.text = "New puzzle ready. (${answers.size} recovered answers loaded)"
             input.setText("")
-            status.text = "Attempts: 0/6  •  Answer pool: ${answers.size} words"
-            refreshGrid()
+            renderBoard()
         }
 
-        submit.setOnClickListener {
-            val guess = input.text.toString().trim().uppercase()
-            if (guess.length != 5) { Toast.makeText(ctx, "Enter a 5-letter word", Toast.LENGTH_SHORT).show(); return@setOnClickListener }
-            if (attempts.size >= 6) { Toast.makeText(ctx, "No more tries. Start a new word.", Toast.LENGTH_SHORT).show(); return@setOnClickListener }
-            if (valid.isNotEmpty() && !valid.contains(guess)) { Toast.makeText(ctx, "Not in recovered word list", Toast.LENGTH_SHORT).show(); return@setOnClickListener }
-            attempts.add(guess)
-            input.setText("")
-            refreshGrid()
+        guessBtn.setOnClickListener {
+            val g = input.text.toString().trim().uppercase()
             when {
-                guess == target -> Toast.makeText(ctx, "Correct! $target", Toast.LENGTH_LONG).show()
-                attempts.size >= 6 -> Toast.makeText(ctx, "Out of tries. Word was $target", Toast.LENGTH_LONG).show()
+                attempts.size >= 6 || attempts.lastOrNull() == target -> status.text = "Start a new word."
+                g.length != 5 -> status.text = "Enter exactly 5 letters."
+                valid.isNotEmpty() && g !in valid -> status.text = "Not in recovered word list."
+                else -> {
+                    attempts.add(g); input.setText(""); renderBoard()
+                    status.text = when {
+                        g == target -> "Correct! The word was $target."
+                        attempts.size >= 6 -> "Out of tries. The word was $target."
+                        else -> "${6 - attempts.size} tries left."
+                    }
+                }
             }
         }
         newBtn.setOnClickListener { reset() }
-        reveal.setOnClickListener { Toast.makeText(ctx, "Answer: $target", Toast.LENGTH_SHORT).show() }
 
-        root.addView(title)
-        root.addView(subtitle)
-        root.addView(status)
-        root.addView(grid)
-        root.addView(input, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(12) })
-        root.addView(row)
-        reset(target)
-        return android.widget.ScrollView(ctx).apply { addView(root) }
+        root.addView(title); root.addView(sub); root.addView(board); root.addView(input); root.addView(status); root.addView(row)
+        scroll.addView(root)
+        reset()
+        return scroll
+    }
+
+    private fun tileColor(word: String, idx: Int, target: String): Int {
+        if (word.length != 5) return Color.parseColor("#2A2233")
+        val ch = word[idx]
+        return when {
+            target[idx] == ch -> Color.parseColor("#2E7D5B")
+            target.contains(ch) -> Color.parseColor("#B8871A")
+            else -> Color.parseColor("#3A3145")
+        }
     }
 
     private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
+    private fun color(id: Int): Int = ContextCompat.getColor(requireContext(), id)
 }
-

@@ -12,17 +12,23 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         b = ActivityMainBinding.inflate(layoutInflater)
         setContentView(b.root)
-        setSupportActionBar(b.toolbar)
         if (savedInstanceState == null) show(HomeFragment())
         b.bottomNav.setOnItemSelectedListener { item ->
             when (item.itemId) {
                 R.id.nav_home -> show(HomeFragment())
-                R.id.nav_guess -> show(GuessFragment())
-                R.id.nav_puzzle -> show(PuzzleFragment())
-                R.id.nav_assets -> show(AssetsFragment())
+                R.id.nav_discover -> show(DiscoverFragment())
+                R.id.nav_mylist -> show(MyListFragment())
+                R.id.nav_games -> show(GamesFragment())
+                R.id.nav_more -> show(MoreFragment())
                 else -> false
             }
         }
+    }
+
+    fun openTab(id: Int) { b.bottomNav.selectedItemId = id }
+
+    fun openAnime(item: AnimeItem) {
+        AnimeDetailDialog.newInstance(item).show(supportFragmentManager, "anime_detail")
     }
 
     private fun show(f: Fragment): Boolean {

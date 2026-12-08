@@ -1,9 +1,16 @@
 <resources>
-    <string name="app_name">Anime.com Reborn</string>
+    <string name="app_name">Anime.com</string>
     <string name="tab_home">Home</string>
-    <string name="tab_guess">Guess Pool</string>
-    <string name="tab_puzzle">Word Puzzle</string>
-    <string name="tab_assets">Recovered</string>
-    <string name="about_title">Recovered from Anime.com</string>
-    <string name="about_body">This companion app was rebuilt from data recovered by decompiling Anime.com (com.anime.dotcom v1.8.0). It includes the recovered guess pool, the Apothecary word puzzle data, and recovered landing assets. It is an offline fan-made reconstruction for viewing the recovered content.</string>
+    <string name="tab_play">Play</string>
+    <string name="tab_reels">Reels</string>
+    <string name="tab_browse">Browse</string>
+    <string name="tab_more">More</string>
+    <string name="home_title">Anime.com</string>
+    <string name="home_sub">Your anime world, rebuilt.</string>
+    <string name="play_title">Play</string>
+    <string name="puzzle_title">Apothecary Word Puzzle</string>
+    <string name="guess_title">Character Guess</string>
+    <string name="open_site">Open anime.com</string>
+    <string name="about_title">About this build</string>
+    <string name="about_body">This app is a rebuilt offline-first companion based on assets/data recovered from Anime.com (com.anime.dotcom v1.8.0). It includes the real recovered landing art, the Apothecary word puzzle data, the character guess pool, and a local reel viewer. The Browse tab loads the live anime.com website for the full online experience.</string>
 </resources>
