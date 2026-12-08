@@ -49,9 +49,6 @@ class AssetsFragment : Fragment() {
         listOf("auth_landing", "chibi", "spine", "font-licenses", "dexopt").forEach { addFolder(it) }
 
         val labels = items.map { it.first }
-        list.adapter = ArrayAdapter(ctx, android.R.layout.simple_list_item_1, labels).also { a ->
-            // style text color via simple hook by overriding getView
-        }
         list.adapter = object : ArrayAdapter<String>(ctx, android.R.layout.simple_list_item_1, labels) {
             override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
                 val v = super.getView(position, convertView, parent) as TextView
