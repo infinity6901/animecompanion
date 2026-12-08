@@ -73,24 +73,6 @@ class DiscoverFragment : Fragment() {
             }
         }
 
-        TRAIT_CHIPS.forEach { (label, accent) ->
-            val b = Button(ctx).apply {
-                text = label; textSize = 11f
-                setBackgroundColor(color(R.color.surface2))
-                setTextColor(Color.parseColor("#D7D0E0"))
-                setPadding(dp(10), dp(6), dp(10), dp(6))
-                setOnClickListener {
-                    selectedTrait = if (selectedTrait == label) null else label
-                    refreshTraitChipColors()
-                    load("Filter: $label") { AniListApi.search(if (selectedTrait.isNullOrBlank()) "" else label) }
-                }
-            }
-            traitRow.addView(b)
-        }
-        traitScroll.addView(traitRow)
-        header.addView(traitScroll)
-        root.addView(header)
-
         val listLayout = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(8), dp(16), dp(16)) }
         val scroll = ScrollView(ctx).apply { addView(listLayout) }
         root.addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
@@ -108,6 +90,24 @@ class DiscoverFragment : Fragment() {
             items.forEach { item -> listLayout.addView(animeRow(item)) }
         }
         fun load(label: String, fn: () -> List<AnimeItem>) { showLoading(); exec.execute { val r = fn(); main.post { if (isAdded) show(r, label) } } }
+
+        TRAIT_CHIPS.forEach { (label, accent) ->
+            val b = Button(ctx).apply {
+                text = label; textSize = 11f
+                setBackgroundColor(color(R.color.surface2))
+                setTextColor(Color.parseColor("#D7D0E0"))
+                setPadding(dp(10), dp(6), dp(10), dp(6))
+                setOnClickListener {
+                    selectedTrait = if (selectedTrait == label) null else label
+                    refreshTraitChipColors()
+                    load("Filter: $label") { AniListApi.search(if (selectedTrait.isNullOrBlank()) "" else label) }
+                }
+            }
+            traitRow.addView(b)
+        }
+        traitScroll.addView(traitRow)
+        header.addView(traitScroll)
+        root.addView(header)
 
         bTrending.setOnClickListener { load("Trending now") { AniListApi.trending() } }
         bSeasonal.setOnClickListener { load("Seasonal") { AniListApi.seasonal() } }
