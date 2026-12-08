@@ -1,0 +1,288 @@
+[
+  {
+    "id": "power_scaler",
+    "poseID": "archetype-power-scaling-v1",
+    "body": {
+      "animation": "DanceAnims/celebrate_dance_002",
+      "time": 0.2
+    },
+    "frameSize": 1240
+  },
+  {
+    "id": "isekai_regular",
+    "poseID": "archetype-endlessly-reincarnating-v1",
+    "body": {
+      "animation": "change-top-neutral",
+      "time": 1.7
+    },
+    "frameSize": 1240,
+    "face": {
+      "animation": "change-head-cute04",
+      "time": 0.4
+    }
+  },
+  {
+    "id": "slow_burn_romantic",
+    "poseID": "archetype-hopelessly-romantic-v1",
+    "body": {
+      "animation": "randomize-cute",
+      "time": 0.5
+    },
+    "frameSize": 1240,
+    "face": {
+      "animation": "sticker-love-002-still",
+      "time": 0
+    }
+  },
+  {
+    "id": "rom_com_devotee",
+    "poseID": "archetype-comically-lovestruck-v1",
+    "body": {
+      "animation": "DanceAnims/celebrate_dance_004",
+      "time": 0.5
+    },
+    "frameSize": 1240
+  },
+  {
+    "id": "strategically_scheming",
+    "poseID": "archetype-strategically-scheming-v1",
+    "body": {
+      "animation": "export-complete-neutral",
+      "time": 0.5
+    },
+    "frameSize": 1240
+  },
+  {
+    "id": "horror_enjoyer",
+    "poseID": "archetype-gleefully-horrified-v1",
+    "body": {
+      "animation": "change-head-cute",
+      "time": 0.8
+    },
+    "frameSize": 1240,
+    "face": {
+      "animation": "sticker-shock-002-still",
+      "time": 0
+    }
+  },
+  {
+    "id": "thriller_chaser",
+    "poseID": "archetype-thrill-seeking-v1",
+    "body": {
+      "animation": "export-start-cute",
+      "time": 1.5
+    },
+    "frameSize": 1240
+  },
+  {
+    "id": "moral_gray_zone_thinker",
+    "poseID": "archetype-morally-conflicted-v1",
+    "body": {
+      "animation": "export-complete-neutral",
+      "time": 0.5
+    },
+    "frameSize": 1240,
+    "face": {
+      "animation": "tap-neutral04",
+      "time": 0.2
+    }
+  },
+  {
+    "id": "found_family_devotee",
+    "poseID": "archetype-deeply-loyal-v1",
+    "body": {
+      "animation": "randomize-neutral",
+      "time": 1.4
+    },
+    "frameSize": 1240,
+    "face": {
+      "animation": "idleLoop-neutral",
+      "time": 4
+    },
+    "mouth": {
+      "animation": "standing-still",
+      "time": 0
+    },
+    "chestHand": "001"
+  },
+  {
+    "id": "healing_arc_believer",
+    "poseID": "archetype-emotionally-healing-v3",
+    "body": {
+      "animation": "randomize-neutral",
+      "time": 1.4
+    },
+    "frameSize": 1240,
+    "face": {
+      "animation": "DanceAnims/celebrate_dance_001",
+      "time": 0.35
+    },
+    "mouth": {
+      "animation": "change-head-cute04",
+      "time": 0.4
+    },
+    "chestHand": "013",
+    "hideSclera": true
+  },
+  {
+    "id": "political_scheming",
+    "poseID": "archetype-politically-scheming-v1",
+    "body": {
+      "animation": "change-top-cute",
+      "time": 1.5
+    },
+    "frameSize": 1240,
+    "face": {
+      "animation": "change-top-cute04",
+      "time": 0.6
+    }
+  },
+  {
+    "id": "dystopia_survivor",
+    "poseID": "archetype-stubbornly-surviving-v1",
+    "body": {
+      "animation": "annoyed-neutral",
+      "time": 1
+    },
+    "frameSize": 1240
+  },
+  {
+    "id": "revenge_arc_enjoyer",
+    "poseID": "archetype-grudge-holding-v1",
+    "body": {
+      "animation": "change-top-cute",
+      "time": 1.5
+    },
+    "frameSize": 1240,
+    "face": {
+      "animation": "sticker-angry-002-still",
+      "time": 0
+    },
+    "mouth": {
+      "animation": "change-head-cute05",
+      "time": 0.4
+    }
+  },
+  {
+    "id": "future_dreamer",
+    "poseID": "archetype-born-too-early-v1",
+    "body": {
+      "animation": "change-head-cute04",
+      "time": 0.4
+    },
+    "frameSize": 1240
+  },
+  {
+    "id": "sci_fi_thinker",
+    "poseID": "archetype-scientifically-curious-v1",
+    "body": {
+      "animation": "export-complete-neutral",
+      "time": 1.3
+    },
+    "frameSize": 1240
+  },
+  {
+    "id": "time_travel_theorist",
+    "poseID": "archetype-time-looping-v1",
+    "body": {
+      "animation": "export-start-cute",
+      "time": 1.5
+    },
+    "frameSize": 1240,
+    "face": {
+      "animation": "no-internet03",
+      "time": 3
+    }
+  },
+  {
+    "id": "underdog_believer",
+    "poseID": "archetype-fiercely-competitive-v1",
+    "body": {
+      "animation": "app-start-wave-cute04",
+      "time": 0.5
+    },
+    "frameSize": 1140
+  },
+  {
+    "id": "spotlight_chaser",
+    "poseID": "archetype-dream-chasing-v1",
+    "body": {
+      "animation": "DanceAnims/celebrate_dance_005",
+      "time": 0.2
+    },
+    "frameSize": 1240
+  },
+  {
+    "id": "folklore_scholar",
+    "poseID": "archetype-folklore-hunting-v1",
+    "body": {
+      "animation": "randomize-cute04",
+      "time": 0.5
+    },
+    "frameSize": 1240,
+    "face": {
+      "animation": "change-head-cute04",
+      "time": 0.4
+    }
+  },
+  {
+    "id": "swordplay_purist",
+    "poseID": "archetype-sword-wielding-v1",
+    "body": {
+      "animation": "DanceAnims/celebrate_dance_002",
+      "time": 0.5
+    },
+    "frameSize": 1240,
+    "face": {
+      "animation": "change-top-cute04",
+      "time": 0.6
+    }
+  },
+  {
+    "id": "comfort_anime_watcher",
+    "poseID": "archetype-peacefully-unbothered-v1",
+    "body": {
+      "animation": "randomize-cute02",
+      "time": 1.5
+    },
+    "frameSize": 1240,
+    "face": {
+      "animation": "DanceAnims/celebrate_dance_001",
+      "time": 0.35
+    },
+    "smallSmile": true,
+    "hideSclera": true
+  },
+  {
+    "id": "punchline_connoisseur",
+    "poseID": "archetype-absurdly-amused-v1",
+    "body": {
+      "animation": "DanceAnims/celebrate_dance_001",
+      "time": 0.35
+    },
+    "frameSize": 1240,
+    "face": {
+      "animation": "sticker-laugh-002-still",
+      "time": 0
+    },
+    "hideSclera": true
+  },
+  {
+    "id": "superhero_fan",
+    "poseID": "archetype-hero-worshipping-v1",
+    "body": {
+      "animation": "DanceAnims/celebrate_dance_005",
+      "time": 0.5
+    },
+    "frameSize": 1240
+  },
+  {
+    "id": "worldbuilding_wanderer",
+    "poseID": "archetype-world-exploring-v1",
+    "body": {
+      "animation": "export-start-cute",
+      "time": 0.6
+    },
+    "frameSize": 1240
+  }
+]

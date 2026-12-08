@@ -1,0 +1,92 @@
+name: Build AnimeDotCom Reborn
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-animecompanion-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build and publish APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: temurin
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Make gradlew executable
+        run: chmod +x gradlew
+
+      - name: Decode signing keystore (optional)
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+          KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
+          ALIAS: ${{ secrets.ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -n "$SIGNING_KEY" ]; then
+            echo "$SIGNING_KEY" | base64 -d > "${{ runner.temp }}/app.keystore"
+            printf 'storeFile=%s/app.keystore\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
+              "${{ runner.temp }}" "$KEY_STORE_PASSWORD" "$ALIAS" "$KEY_PASSWORD" > keystore.properties
+            echo "Signing keystore configured."
+          else
+            echo "No SIGNING_KEY secret; release APK will be unsigned (debug key not used for release)."
+          fi
+
+      - name: Build debug + release APKs
+        run: ./gradlew :app:assembleDebug :app:assembleRelease --stacktrace
+
+      - name: Collect APKs
+        id: collect
+        run: |
+          set -e
+          VERSION=$(grep -oP 'versionName\s*=\s*"\K[^"]+' app/build.gradle.kts | head -1)
+          SHORT_SHA=$(echo "${GITHUB_SHA}" | cut -c1-7)
+          mkdir -p out
+          DEBUG=$(find app/build/outputs/apk/debug -name '*.apk' | head -1)
+          RELEASE=$(find app/build/outputs/apk/release -name '*.apk' | head -1)
+          cp "$DEBUG" "out/AnimeDotComReborn-${VERSION}-debug.apk"
+          cp "$RELEASE" "out/AnimeDotComReborn-${VERSION}-release.apk"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "short_sha=$SHORT_SHA" >> "$GITHUB_OUTPUT"
+          ls -lh out/
+
+      - name: Upload APK artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: AnimeDotComReborn-${{ steps.collect.outputs.version }}-${{ steps.collect.outputs.short_sha }}
+          path: out/*.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.collect.outputs.version }}-${{ steps.collect.outputs.short_sha }}
+          name: AnimeDotCom Reborn v${{ steps.collect.outputs.version }} (${{ steps.collect.outputs.short_sha }})
+          body: |
+            Automated build from commit ${{ github.sha }}.
+
+            - Debug APK (installable for testing)
+            - Release APK (unsigned unless signing secrets are configured)
+          files: out/*.apk
+          fail_on_unmatched_files: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

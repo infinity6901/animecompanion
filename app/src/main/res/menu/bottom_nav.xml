@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@+id/nav_home" android:title="@string/tab_home" android:icon="@android:drawable/ic_menu_view" />
+    <item android:id="@+id/nav_guess" android:title="@string/tab_guess" android:icon="@android:drawable/ic_menu_search" />
+    <item android:id="@+id/nav_puzzle" android:title="@string/tab_puzzle" android:icon="@android:drawable/ic_menu_edit" />
+    <item android:id="@+id/nav_assets" android:title="@string/tab_assets" android:icon="@android:drawable/ic_menu_gallery" />
+</menu>

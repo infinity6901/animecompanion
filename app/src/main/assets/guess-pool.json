@@ -1,0 +1,104 @@
+[
+  {
+    "slug": "nagisa-shiota",
+    "name": "Nagisa Shiota",
+    "franchiseName": "Assassination Classroom",
+    "aliases": ["Nagisa"]
+  },
+  {
+    "slug": "manjirou-sano",
+    "name": "Manjirou Sano",
+    "franchiseName": "Tokyo Revengers",
+    "aliases": ["Mikey", "Manjiro Sano"]
+  },
+  {
+    "slug": "aru-akise",
+    "name": "Aru Akise",
+    "franchiseName": "The Future Diary",
+    "aliases": ["Akise"]
+  },
+  {
+    "slug": "rebecca",
+    "name": "Rebecca",
+    "franchiseName": "Cyberpunk: Edgerunners",
+    "aliases": ["Becca"]
+  },
+  {
+    "slug": "rea-sanka",
+    "name": "Rea Sanka",
+    "franchiseName": "Sankarea: Undying Love",
+    "aliases": ["Rea"]
+  },
+  {
+    "slug": "ken-takakura",
+    "name": "Ken Takakura",
+    "franchiseName": "Dan Da Dan",
+    "aliases": ["Okarun"]
+  },
+  {
+    "slug": "eren-yeager",
+    "name": "Eren Yeager",
+    "franchiseName": "Attack on Titan",
+    "aliases": ["Eren", "Eren Jaeger"]
+  },
+  {
+    "slug": "mikasa-ackerman",
+    "name": "Mikasa Ackerman",
+    "franchiseName": "Attack on Titan",
+    "aliases": ["Mikasa"]
+  },
+  {
+    "slug": "levi-ackerman",
+    "name": "Levi Ackerman",
+    "franchiseName": "Attack on Titan",
+    "aliases": ["Levi", "Captain Levi"]
+  },
+  {
+    "slug": "armin-arlert",
+    "name": "Armin Arlert",
+    "franchiseName": "Attack on Titan",
+    "aliases": ["Armin"]
+  },
+  {
+    "slug": "gojo-satoru",
+    "name": "Satoru Gojo",
+    "franchiseName": "Jujutsu Kaisen",
+    "aliases": ["Gojo"]
+  },
+  {
+    "slug": "denji",
+    "name": "Denji",
+    "franchiseName": "Chainsaw Man",
+    "aliases": ["Chainsaw Man"]
+  },
+  {
+    "slug": "power",
+    "name": "Power",
+    "franchiseName": "Chainsaw Man",
+    "aliases": ["Blood Fiend"]
+  },
+  {
+    "slug": "frieren",
+    "name": "Frieren",
+    "franchiseName": "Frieren: Beyond Journey's End",
+    "aliases": []
+  },
+  {
+    "slug": "anya-forger",
+    "name": "Anya Forger",
+    "franchiseName": "Spy x Family",
+    "aliases": ["Anya"]
+  },
+  {
+    "slug": "monkey-d-luffy",
+    "name": "Monkey D. Luffy",
+    "franchiseName": "One Piece",
+    "aliases": ["Luffy"]
+  },
+  {
+    "slug": "momo-ayase",
+    "name": "Momo Ayase",
+    "franchiseName": "Dan Da Dan",
+    "aliases": ["Momo"]
+  }
+]

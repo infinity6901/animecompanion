@@ -1,0 +1,907 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=1080, user-scalable=no" />
+    <title>Profile reel</title>
+    <style>
+      @font-face {
+        font-family: "ReplicaLL";
+        src: url("ReplicaLL-Bold.otf") format("opentype");
+        font-weight: 700;
+      }
+      @font-face {
+        font-family: "ReplicaLL";
+        src: url("ReplicaLL-Heavy.otf") format("opentype");
+        font-weight: 900;
+      }
+      :root {
+        --dim: rgba(255, 255, 255, 0.6);
+      }
+      html,
+      body {
+        margin: 0;
+        background: #000;
+        overflow: hidden;
+      }
+      .stage {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        color: #fff;
+        font-family: -apple-system, "SF Pro Text", "Helvetica Neue", sans-serif;
+        -webkit-font-smoothing: antialiased;
+        background: color-mix(in srgb, var(--c) 9%, #0a0a0a);
+      }
+      .replica {
+        font-family:
+          "ReplicaLL",
+          -apple-system,
+          sans-serif;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        font-feature-settings: "ss02";
+      }
+      .page {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 1080px;
+        padding-bottom: 420px;
+      }
+      .hero {
+        position: relative;
+      }
+      .reel-title {
+        position: absolute;
+        left: 62px;
+        top: 134px;
+        font-size: 92px;
+        line-height: 1;
+      }
+      .hero-card {
+        position: absolute;
+        left: 40px;
+        right: 40px;
+        top: 256px;
+        bottom: 50px;
+        border-radius: 52px;
+        overflow: hidden;
+        background: color-mix(in srgb, var(--c) 13%, #0a0a0a);
+        border: 2px solid rgba(255, 255, 255, 0.12);
+      }
+      .scene {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 0;
+        overflow: hidden;
+        background: var(--c);
+      }
+      .scene .art {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .ground {
+        position: absolute;
+        border-radius: 50%;
+        background: rgba(0, 0, 0, 0.38);
+        filter: blur(12px);
+      }
+      .sprite {
+        position: absolute;
+      }
+      .counts {
+        position: absolute;
+        left: 92px;
+        display: flex;
+        gap: 64px;
+      }
+      .counts b {
+        display: block;
+        font-weight: 700;
+        font-size: 56px;
+        line-height: 1.05;
+      }
+      .counts span {
+        font-weight: 500;
+        font-size: 30px;
+        color: rgba(255, 255, 255, 0.7);
+      }
+      .bio {
+        position: absolute;
+        left: 92px;
+        right: 92px;
+        font-weight: 500;
+        font-size: 36px;
+        line-height: 1.35;
+        white-space: pre-line;
+        display: -webkit-box;
+        -webkit-line-clamp: 6;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        overflow-wrap: anywhere;
+      }
+      .typeblock {
+        position: absolute;
+        left: 92px;
+        right: 92px;
+        text-transform: lowercase;
+      }
+      .typeblock .t {
+        font-size: 62px;
+        line-height: 1.04;
+      }
+      .typeblock .d {
+        font-weight: 500;
+        font-size: 34px;
+        line-height: 1.35;
+        margin-top: 16px;
+        color: rgba(255, 255, 255, 0.8);
+      }
+      .section-title {
+        margin: 26px 62px 22px;
+        font-size: 64px;
+        display: flex;
+        align-items: baseline;
+        gap: 20px;
+      }
+      .shelf {
+        margin: 0 40px 26px;
+        padding: 30px 36px 34px;
+        border-radius: 38px;
+        background: color-mix(in srgb, var(--c) 17%, #0a0a0a);
+        border: 2px solid rgba(255, 255, 255, 0.08);
+      }
+      .shelf-head {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        margin-bottom: 24px;
+        font-size: 52px;
+      }
+      .shelf-head .n {
+        font-family: -apple-system, sans-serif;
+        font-weight: 500;
+        font-size: 34px;
+        letter-spacing: 0;
+        color: var(--dim);
+      }
+      .rowp {
+        display: flex;
+        align-items: flex-end;
+      }
+      .rowp img {
+        flex: none;
+        object-fit: cover;
+        border-radius: 8px;
+        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+        display: block;
+      }
+      .rowp .more {
+        flex: none;
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.08);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 40px;
+        color: rgba(255, 255, 255, 0.8);
+      }
+      .tl {
+        background: #0a0a0a;
+      }
+      .tl.block {
+        margin: 0 40px;
+        border-radius: 18px;
+        overflow: hidden;
+        border: 2px solid rgba(255, 255, 255, 0.1);
+      }
+      .trow {
+        display: flex;
+        background: #1a1a1a;
+        margin-bottom: 4px;
+      }
+      .trow:last-child {
+        margin-bottom: 0;
+      }
+      .trow .l {
+        flex: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family:
+          "ReplicaLL",
+          -apple-system,
+          sans-serif;
+        font-weight: 900;
+        color: #111;
+      }
+      .trow .t {
+        display: flex;
+        flex-wrap: wrap;
+        align-content: flex-start;
+      }
+      .trow img {
+        flex: none;
+        object-fit: cover;
+        display: block;
+      }
+      .tap {
+        position: absolute;
+        width: 96px;
+        height: 96px;
+        margin: -48px 0 0 -48px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.32);
+        box-sizing: border-box;
+        visibility: hidden;
+        z-index: 9;
+      }
+      .dim {
+        position: absolute;
+        inset: 0;
+        background: #000;
+        opacity: 0;
+        pointer-events: none;
+      }
+      .seeall {
+        margin-left: auto;
+        align-self: center;
+        padding: 12px 24px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.1);
+        font-family: -apple-system, sans-serif;
+        font-weight: 700;
+        font-size: 30px;
+        letter-spacing: 0;
+        color: #fff;
+        white-space: nowrap;
+      }
+      .seeall.pressed {
+        background: rgba(255, 255, 255, 0.34);
+        transform: scale(0.95);
+      }
+      .dhead .back.pressed {
+        background: rgba(255, 255, 255, 0.36);
+        transform: scale(0.93);
+      }
+      .detail {
+        position: absolute;
+        inset: 0;
+        background: #0a0a0a;
+        visibility: hidden;
+        box-shadow: -24px 0 70px rgba(0, 0, 0, 0.55);
+      }
+      .dhead {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 0;
+        height: 250px;
+        background: #0a0a0a;
+        z-index: 2;
+      }
+      .dhead .back {
+        position: absolute;
+        left: 50px;
+        top: 146px;
+        width: 76px;
+        height: 76px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 44px;
+        font-weight: 500;
+      }
+      .dhead .ttl {
+        position: absolute;
+        left: 150px;
+        top: 156px;
+        font-weight: 700;
+        font-size: 44px;
+        line-height: 56px;
+      }
+      .dhead .cnt {
+        position: absolute;
+        right: 54px;
+        top: 156px;
+        font-weight: 500;
+        font-size: 34px;
+        line-height: 56px;
+        color: var(--dim);
+      }
+      .dwin {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 250px;
+        bottom: 0;
+        overflow: hidden;
+      }
+      .dinner {
+        padding-bottom: 64px;
+      }
+      .outro {
+        margin-top: 56px;
+      }
+      .outro .holder {
+        position: relative;
+      }
+      .outro .holder img {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        visibility: hidden;
+      }
+      .signoff {
+        margin-top: 14px;
+        text-align: center;
+        font-weight: 500;
+        font-size: 32px;
+        color: var(--dim);
+      }
+      .wgrid {
+        display: grid;
+        grid-template-columns: repeat(4, 238px);
+        gap: 16px;
+        padding: 10px 40px 0;
+      }
+      .wgrid img {
+        width: 238px;
+        height: 357px;
+        object-fit: cover;
+        border-radius: 10px;
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <script>
+      const W = 1080,
+        H = 1920,
+        FPS = 30;
+      const TIER_COLORS = {
+        S: "#E6736B",
+        A: "#EF9C54",
+        B: "#F1E46C",
+        C: "#BBEF79",
+        D: "#72D9E0",
+        F: "#B67FE1",
+      };
+      const POSTER_RATIO = 225 / 350;
+      const HUGE_BELOW = 60;
+      const WATCH_SHELF_MAX = 8;
+      const HEAD = 250;
+      const MAX_DETAIL_FLICKS = 14;
+      const MAX_PAGE_FLICKS = 18;
+      const LONG_MOVE = 1400;
+      const IMAGE_WAIT_MS = 12000;
+      const clamp01 = (x) => Math.min(1, Math.max(0, x));
+      const seg = (t, a, b) => clamp01((t - a) / (b - a));
+      const lerp = (a, b, p) => a + (b - a) * p;
+      const img = (url, size) =>
+        url.replace(/\/t\/p\/[^/]+\//, "/t/p/" + size + "/");
+      const sizeFor = (tile) =>
+        tile < 50 ? "w92" : tile <= 185 ? "w185" : "w342";
+      const fmt = (n) => Math.round(n).toLocaleString("en-US");
+      function el(tag, cls, parent, text) {
+        const e = document.createElement(tag);
+        if (cls) e.className = cls;
+        if (text != null) e.textContent = text;
+        if (parent) parent.appendChild(e);
+        return e;
+      }
+      function pic(cls, parent, src) {
+        const e = el("img", cls, parent);
+        e.src = src;
+        return e;
+      }
+      function at(e, x, y, w, h) {
+        e.style.position = "absolute";
+        e.style.left = x + "px";
+        e.style.top = y + "px";
+        if (w != null) e.style.width = w + "px";
+        if (h != null) e.style.height = h + "px";
+        return e;
+      }
+      function tierLayout(tiers, width, tile) {
+        const gap = tile < 50 ? 2 : 4,
+          label = tile < 50 ? 84 : 120;
+        const h = Math.round(tile / POSTER_RATIO);
+        const per = Math.max(1, Math.floor((width - label) / (tile + gap)));
+        const rows = tiers.map((t) =>
+          Math.max(1, Math.ceil(t.posters.length / per)),
+        );
+        const height =
+          rows.reduce((a, r) => a + r * (h + gap) + gap, 0) +
+          (tiers.length - 1) * 4;
+        return { gap, label, tile, h, per, height };
+      }
+      function fitTierLayout(tiers, width, maxHeight) {
+        for (let tile = 150; tile >= 22; tile -= 2) {
+          const layout = tierLayout(tiers, width, tile);
+          if (layout.height <= maxHeight) return layout;
+        }
+        return tierLayout(tiers, width, 22);
+      }
+      function tierTable(parent, tiers, layout) {
+        return tiers.map((t) => {
+          const row = el("div", "trow", parent);
+          const l = el("div", "l", row);
+          const letter = el("span", "", l, t.name);
+          l.style.width = layout.label + "px";
+          l.style.background = TIER_COLORS[t.name] ?? "#888";
+          l.style.fontSize =
+            Math.round(Math.min(68, Math.max(30, layout.h * 0.5))) + "px";
+          l.style.minHeight = layout.h + layout.gap * 2 + "px";
+          const tiles = el("div", "t", row);
+          tiles.style.gap = layout.gap + "px";
+          tiles.style.padding = layout.gap + "px";
+          tiles.style.width =
+            layout.per * (layout.tile + layout.gap) + layout.gap + "px";
+          t.posters.forEach((src) => {
+            const p = pic("", tiles, img(src, sizeFor(layout.tile)));
+            p.style.width = layout.tile + "px";
+            p.style.height = layout.h + "px";
+          });
+          return { row, l, letter, unit: layout.h + layout.gap * 2 };
+        });
+      }
+      function shelfRows(parent, posters, perRow, maxRows, gap, width) {
+        const w = Math.floor((width - gap * (perRow - 1)) / perRow),
+          h = Math.round(w * 1.5);
+        const capacity = perRow * maxRows;
+        const over = posters.length > capacity;
+        const cells = posters
+          .slice(0, over ? capacity - 1 : capacity)
+          .map((src) => ({ src }));
+        if (over) cells.push({ more: posters.length - cells.length });
+        let moreEl = null;
+        for (let i = 0; i < cells.length; i += perRow) {
+          const row = el("div", "rowp", parent);
+          row.style.gap = gap + "px";
+          cells.slice(i, i + perRow).forEach((cell) => {
+            const node = cell.src
+              ? pic("", row, img(cell.src, "w342"))
+              : el("div", "more", row, "+" + cell.more);
+            node.style.width = w + "px";
+            node.style.height = h + "px";
+            if (!cell.src) moreEl = node;
+          });
+          if (i + perRow < cells.length) row.style.marginBottom = gap + "px";
+        }
+        return moreEl;
+      }
+      function stickyLetters(rows) {
+        return rows.map((r) => {
+          r.l.style.alignItems = "flex-start";
+          r.letter.style.display = "flex";
+          r.letter.style.alignItems = "center";
+          r.letter.style.height = r.unit + "px";
+          return r;
+        });
+      }
+
+      function build(stage, P, AV, options) {
+        stage.style.setProperty("--c", P.user.color);
+        const bioText = (options.text ?? P.user.bio ?? "").trim();
+        const heroArt = P.artChoices[options.art ?? 0]?.backdrop ?? null;
+        const tiers = P.tiers.filter((t) => t.posters.length > 0);
+        const ratedTotal = tiers.reduce((a, t) => a + t.posters.length, 0);
+        const watching = P.watching;
+        const watchingCount = Math.max(P.watchingCount ?? 0, watching.length);
+        const page = el("div", "page", stage);
+        const hero = el("div", "hero", page);
+        const CARD_TOP = 256;
+        el("div", "reel-title replica", hero, "my anime taste");
+        const cardEl = el("div", "hero-card", hero);
+        const sceneH = bioText ? 610 : 700;
+        const scene = el("div", "scene", cardEl);
+        scene.style.height = sceneH + "px";
+        if (heroArt) pic("art", scene, img(heroArt, "w1280"));
+        const still = AV?.pose;
+        if (still) {
+          const k = (bioText ? 570 : 660) / AV.refHeight;
+          const feet = CARD_TOP + sceneH - 18;
+          const shadow = AV.refWidth * k * 0.48;
+          at(
+            el("div", "ground", hero),
+            540 - shadow / 2,
+            feet - 24,
+            shadow,
+            34,
+          );
+          at(
+            pic("sprite", hero, still.src),
+            540 - still.ox * k,
+            feet - still.h * k,
+            still.w * k,
+            still.h * k,
+          );
+        }
+        const textTop = CARD_TOP + sceneH + 34;
+        const counts = el("div", "counts", hero);
+        counts.style.top = textTop + 4 + "px";
+        [
+          [P.completed, "completed"],
+          [Math.max(P.rated, ratedTotal), "rated"],
+          ...(watchingCount > 0 ? [[watchingCount, "watching"]] : []),
+        ].forEach(([n, label]) => {
+          const c = el("div", "", counts);
+          el("b", "", c, fmt(n));
+          el("span", "", c, label);
+        });
+        const countsBottom = counts.offsetTop + counts.offsetHeight;
+        let typeTop = countsBottom + 32;
+        let focusY = countsBottom;
+        if (bioText) {
+          const bio = el("div", "bio", hero, bioText);
+          bio.style.top = countsBottom + 32 + "px";
+          typeTop = bio.offsetTop + bio.offsetHeight + 28;
+          focusY = bio.offsetTop + bio.offsetHeight;
+        }
+        if (P.personality) {
+          const tb = el("div", "typeblock", hero);
+          tb.style.top = typeTop + "px";
+          el("div", "t replica", tb, P.personality.title);
+          el("div", "d", tb, P.personality.description);
+          hero.style.height = tb.offsetTop + tb.offsetHeight + 96 + "px";
+        } else {
+          hero.style.height = typeTop + 60 + "px";
+        }
+
+        let watchShelf = null,
+          watchMore = null;
+        if (watching.length) {
+          watchShelf = el("div", "shelf", page);
+          const head = el("div", "shelf-head replica", watchShelf);
+          el("span", "", head, "watching now");
+          el("span", "n", head, String(watchingCount));
+          watchMore = shelfRows(
+            watchShelf,
+            watching,
+            4,
+            options.long ? Infinity : WATCH_SHELF_MAX / 4,
+            18,
+            928,
+          );
+          if (watchMore) watchMore = el("span", "seeall", head, "see all ›");
+        }
+        const tierName = `my ratings (${fmt(ratedTotal)})`;
+        let title = null,
+          tierPill = null,
+          huge = false,
+          pageRows = [];
+        if (tiers.length) {
+          title = el("div", "section-title replica", page, tierName);
+          const fitted = fitTierLayout(tiers, 996, 1460);
+          huge = !options.long && fitted.tile < HUGE_BELOW;
+          const overview =
+            huge || fitted.tile >= 120 ? fitted : tierLayout(tiers, 996, 120);
+          const block = el("div", "tl block", page);
+          pageRows = tierTable(block, tiers, overview);
+          if (huge) tierPill = el("span", "seeall", title, "see all ›");
+        }
+        const pageTop = () => page.getBoundingClientRect().top;
+        const stickyRows = !options.long
+          ? []
+          : stickyLetters(pageRows).map((r) => ({
+              ...r,
+              top: r.row.getBoundingClientRect().top - pageTop(),
+              height: r.row.offsetHeight,
+            }));
+        const outro = el("div", "outro", page);
+        let outroSprites = [],
+          outroHolder = null;
+        if (AV?.outro) {
+          const k = 330 / AV.refHeight;
+          outroHolder = el("div", "holder", outro);
+          outroHolder.style.width = AV.outro.w * k + "px";
+          outroHolder.style.height = AV.outro.h * k + "px";
+          outroHolder.style.marginLeft = 540 - AV.outro.ox * k + "px";
+          outroSprites = AV.outro.srcs.map((src) => pic("", outroHolder, src));
+        }
+        el("div", "signoff", outro, `@${P.user.username} on anime.com`);
+        const dim = el("div", "dim", stage);
+        const tap = el("div", "tap", stage);
+
+        const makeDetail = (titleText, countText) => {
+          const d = el("div", "detail", stage);
+          const head = el("div", "dhead", d);
+          const back = el("div", "back", head, "‹");
+          el("div", "ttl", head, titleText);
+          el("div", "cnt", head, countText);
+          const inner = el("div", "dinner tl", el("div", "dwin", d));
+          return { d, inner, back };
+        };
+        const overlays = [];
+        const max = Math.max(0, page.offsetHeight - H);
+        const anchorY = (node) => Math.min(max, node.offsetTop - 170);
+        const moves = [];
+        const PUSH = 0.44,
+          POP = 0.38;
+        const flickTime = (step) => 0.95 + 0.3 * Math.min(1, step / 1500);
+        let clock = 2.4,
+          at0 = 0;
+        const moveTo = (y) => {
+          if (y <= at0) return;
+          const dur = flickTime(y - at0);
+          moves.push({ t0: clock, from: at0, to: y, dur });
+          clock += dur;
+          at0 = y;
+        };
+        const FLICKS = [1300, 1650, 1200, 1750, 1400, 1600, 1250, 1700];
+        const RESTS = [0.25, 0.4, 0.15, 0.5, 0.2, 0.35, 0.3, 0.45];
+        const flickTo = (target) => {
+          for (let i = 0; at0 < target; i++) {
+            let step = FLICKS[i % FLICKS.length];
+            if (target - at0 - step < 380) step = target - at0;
+            const dur = flickTime(step);
+            moves.push({ t0: clock, from: at0, to: at0 + step, dur });
+            at0 += step;
+            clock += dur + RESTS[i % RESTS.length];
+          }
+        };
+        const openDetail = (o) => {
+          o.distance = Math.max(0, o.inner.offsetHeight - (H - HEAD));
+          o.tTap = clock + 1.0;
+          o.tOpen = o.tTap + 0.16;
+          o.keys = [];
+          let pos = 0,
+            t = o.tOpen + PUSH + 0.55,
+            i = 0;
+          while (pos < o.distance - 1 && i < MAX_DETAIL_FLICKS) {
+            let step = FLICKS[i % FLICKS.length];
+            if (o.distance - pos - step < 380) step = o.distance - pos;
+            const dur = flickTime(step);
+            o.keys.push({ t0: t, dur, from: pos, to: pos + step });
+            pos += step;
+            t += dur + RESTS[i % RESTS.length];
+            i += 1;
+          }
+          o.tBack = t + (o.keys.length ? 0.15 : 0.5);
+          o.tClose = o.tBack + 0.16;
+          clock = o.tClose + POP + 0.4;
+          overlays.push(o);
+        };
+
+        if (watchShelf) {
+          moveTo(anchorY(watchShelf));
+          if (watchMore) {
+            const o = makeDetail("watching now", String(watchingCount));
+            const grid = el("div", "wgrid", o.inner);
+            watching.forEach((src) => pic("", grid, img(src, "w342")));
+            openDetail({ ...o, tapOn: watchMore, rows: [] });
+          } else {
+            clock += 0.55;
+          }
+        }
+        if (title) {
+          const tierY = anchorY(title);
+          if (tierY - at0 < 300 && moves.length && !watchMore) {
+            moves[moves.length - 1].to = tierY;
+            at0 = tierY;
+          } else if (tierY - at0 > LONG_MOVE) {
+            flickTo(tierY);
+          } else {
+            moveTo(tierY);
+          }
+          if (huge) {
+            const o = makeDetail(tierName, "");
+            const rows = stickyLetters(
+              tierTable(o.inner, tiers, tierLayout(tiers, 1080, 115)),
+            ).map((r) => ({
+              ...r,
+              top: r.row.offsetTop,
+              height: r.row.offsetHeight,
+            }));
+            openDetail({ ...o, tapOn: tierPill, rows });
+          } else {
+            clock += 1.05;
+          }
+        }
+        let lastMove = clock,
+          lastTime = 0.6;
+        for (let i = 0; at0 < max; i++) {
+          let step = FLICKS[i % FLICKS.length];
+          if (max - at0 - step < 380 || i >= MAX_PAGE_FLICKS - 1)
+            step = max - at0;
+          const dur = flickTime(step);
+          lastMove = clock;
+          lastTime = dur;
+          moves.push({ t0: clock, from: at0, to: at0 + step, dur });
+          at0 += step;
+          clock += dur + (at0 < max ? RESTS[i % RESTS.length] : 0);
+        }
+        const tOutro = lastMove + 0.5 * lastTime;
+        clock += 2.0;
+        const duration = clock;
+        const flick = (x) => {
+          const u = 1 - x;
+          return 1 - 6 * u ** 5 + 5 * u ** 6;
+        };
+        const pageScroll = (t) => {
+          let y = 0;
+          for (const m of moves) {
+            if (t < m.t0) break;
+            y =
+              t < m.t0 + m.dur
+                ? lerp(m.from, m.to, flick((t - m.t0) / m.dur))
+                : m.to;
+          }
+          return y;
+        };
+        const flickPos = (o, t) => {
+          let pos = 0;
+          for (const key of o.keys) {
+            if (t < key.t0) break;
+            pos =
+              t < key.t0 + key.dur
+                ? lerp(key.from, key.to, flick((t - key.t0) / key.dur))
+                : key.to;
+          }
+          return pos;
+        };
+        let shownOutro = null,
+          shownAt = 0;
+        return {
+          duration,
+          focusY,
+          frames: Math.round(duration * FPS),
+          images: () => [...stage.querySelectorAll("img")],
+          async setOutro(srcs) {
+            if (!outroHolder || outroSprites.length) return;
+            const sprites = srcs.map((src) => pic("", outroHolder, src));
+            await Promise.all(sprites.map(settle));
+            outroSprites = sprites;
+            this.renderAt(shownAt);
+          },
+          renderAt(time) {
+            shownAt = time;
+            const t = Math.min(Math.max(time, 0), duration - 1e-6);
+            const y = Math.round(pageScroll(t));
+            const slide = (x) => 1 - Math.pow(1 - x, 3.2);
+            const base = stage.getBoundingClientRect(),
+              scale = base.width / W;
+            let pushed = 0,
+              tapOn = false;
+            const touch = (node, from) => {
+              const pt = seg(t, from, from + 0.3);
+              if (pt <= 0 || pt >= 1) return;
+              const r = node.getBoundingClientRect();
+              tapOn = true;
+              tap.style.left =
+                (r.left - base.left + r.width / 2) / scale + "px";
+              tap.style.top = (r.top - base.top + r.height / 2) / scale + "px";
+              tap.style.transform = `scale(${lerp(0.7, 1.1, pt)})`;
+              tap.style.opacity = 1 - pt * pt;
+            };
+            overlays.forEach((o) => {
+              const p =
+                slide(seg(t, o.tOpen, o.tOpen + PUSH)) -
+                slide(seg(t, o.tClose, o.tClose + POP));
+              pushed = Math.max(pushed, p);
+              o.d.style.visibility = p > 0.001 ? "visible" : "hidden";
+              o.d.style.transform = `translate3d(${Math.round((1 - p) * W)}px,0,0)`;
+              o.tapOn.classList.toggle(
+                "pressed",
+                t >= o.tTap && t < o.tTap + 0.2,
+              );
+              touch(o.tapOn, o.tTap);
+              o.back.classList.toggle(
+                "pressed",
+                t >= o.tBack && t < o.tBack + 0.2,
+              );
+              touch(o.back, o.tBack);
+              const ds = Math.round(flickPos(o, t));
+              o.inner.style.transform = `translate3d(0,${-ds}px,0)`;
+              o.rows.forEach((r) => {
+                r.letter.style.transform = `translateY(${Math.min(Math.max(ds - r.top, 0), r.height - r.unit)}px)`;
+              });
+            });
+            page.style.transform = `translate3d(${-Math.round(0.28 * W * pushed)}px,${-y}px,0)`;
+            stickyRows.forEach((r) => {
+              r.letter.style.transform = `translateY(${Math.min(Math.max(y + 156 - r.top, 0), r.height - r.unit)}px)`;
+            });
+            dim.style.opacity = 0.45 * pushed;
+            tap.style.visibility = tapOn ? "visible" : "hidden";
+            if (!outroSprites.length) return;
+            const g = Math.min(
+              outroSprites.length - 1,
+              Math.max(0, Math.floor((t - tOutro) * FPS + 1e-6)),
+            );
+            const bye = outroSprites[g];
+            if (shownOutro !== bye) {
+              if (shownOutro) shownOutro.style.visibility = "hidden";
+              bye.style.visibility = "visible";
+              shownOutro = bye;
+            }
+          },
+        };
+      }
+
+      function markFailed(image) {
+        image.dataset.failed = "1";
+        if (!image.closest(".holder")) image.style.visibility = "hidden";
+      }
+      function settle(image) {
+        if (image.complete) {
+          if (image.naturalWidth) return image.decode().catch(() => {});
+          markFailed(image);
+          return Promise.resolve();
+        }
+        return new Promise((resolve) => {
+          image.onload = () => image.decode().then(resolve, resolve);
+          image.onerror = () => {
+            markFailed(image);
+            resolve();
+          };
+        });
+      }
+      let shownTime = 0;
+      window.reelRenderAt = (time) => {
+        shownTime = time;
+        if (window.reel) window.reel.renderAt(time);
+      };
+      let latestBuild = 0;
+      let visibleStage = null;
+      window.reelSetOutro = (srcs) =>
+        window.reel
+          ? window.reel.setOutro(srcs).then(() => true)
+          : Promise.resolve(false);
+      window.reelBuild = async (profile, avatar, options) => {
+        latestBuild += 1;
+        const token = latestBuild;
+        await Promise.all(
+          ["900 100px ReplicaLL", "700 100px ReplicaLL"].map((font) =>
+            document.fonts.load(font).catch(() => {}),
+          ),
+        );
+        [...document.querySelectorAll(".stage")].forEach((node) => {
+          if (node !== visibleStage) node.remove();
+        });
+        const stage = el("div", "stage", document.body);
+        stage.style.opacity = "0";
+        const reel = build(stage, profile, avatar, options ?? {});
+        reel.renderAt(0);
+        const images = reel.images();
+        await Promise.race([
+          Promise.all(images.map(settle)),
+          new Promise((resolve) => setTimeout(resolve, IMAGE_WAIT_MS)),
+        ]);
+        if (token !== latestBuild) {
+          stage.remove();
+          return null;
+        }
+        const broken = images.filter(
+          (image) => image.dataset.failed === "1" && !image.closest(".holder"),
+        );
+        [...document.querySelectorAll(".stage")].forEach((node) => {
+          if (node !== stage) node.remove();
+        });
+        stage.style.opacity = "";
+        visibleStage = stage;
+        window.reel = reel;
+        reel.renderAt(shownTime);
+        return {
+          duration: reel.duration,
+          frames: reel.frames,
+          focusY: reel.focusY,
+          missingImages: broken.length,
+        };
+      };
+    </script>
+  </body>
+</html>

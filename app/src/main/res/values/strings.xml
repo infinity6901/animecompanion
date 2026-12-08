@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">Anime.com Reborn</string>
+    <string name="tab_home">Home</string>
+    <string name="tab_guess">Guess Pool</string>
+    <string name="tab_puzzle">Word Puzzle</string>
+    <string name="tab_assets">Recovered</string>
+    <string name="about_title">Recovered from Anime.com</string>
+    <string name="about_body">This companion app was rebuilt from data recovered by decompiling Anime.com (com.anime.dotcom v1.8.0). It includes the recovered guess pool, the Apothecary word puzzle data, and recovered landing assets. It is an offline fan-made reconstruction for viewing the recovered content.</string>
+</resources>
