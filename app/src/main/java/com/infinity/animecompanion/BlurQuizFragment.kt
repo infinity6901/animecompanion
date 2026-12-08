@@ -5,7 +5,6 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.graphics.Typeface
-import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -21,6 +20,7 @@ class BlurQuizFragment : Fragment() {
 
     private var targetName: String = ""
     private var candidates: List<GuessCharacter> = emptyList()
+    private var blurBitmap: Bitmap? = null
     private var score = 0
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
@@ -52,16 +52,14 @@ class BlurQuizFragment : Fragment() {
             val pick = pool.random()
             targetName = pick.name
             candidates = pool.shuffled().take(6).ifEmpty { pool.take(6) }
+            blurBitmap = null
             exec.execute {
                 val bmp = loadChibiBitmap()
                 main.post {
                     if (!isAdded) return@post
-                    bmp?.let {
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                            val blurEffect = android.graphics.RenderEffect.createBlurEffect(25f, 0.5f, 0.5f, 0.5f, 25f)
-                            imageView.setImageEffect(blurEffect)
-                        }
-                        imageView.setImageBitmap(it)
+                    bmp?.let { b ->
+                        blurBitmap = b
+                        imageView.setImageBitmap(b)
                     }
                 }
             }
@@ -94,4 +92,8 @@ class BlurQuizFragment : Fragment() {
 
     private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
     private fun color(id: Int): Int = ContextCompat.getColor(requireContext(), id)
+
+    private fun loadChibiBitmap(): Bitmap? = try {
+        requireContext().assets.open("spine/chibi_2.png").use { input -> BitmapFactory.decodeStream(input) }
+    } catch (e: Exception) { null }
 }
