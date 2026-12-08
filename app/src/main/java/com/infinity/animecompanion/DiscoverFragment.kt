@@ -65,23 +65,6 @@ class DiscoverFragment : Fragment() {
         val traitScroll = HorizontalScrollView(ctx).apply { isHorizontalScrollBarEnabled = false }
         val traitRow = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
         var selectedTrait: String? = null
-        TRAIT_CHIPS.forEach { (label, accent) ->
-            val b = Button(ctx).apply {
-                text = label; textSize = 11f
-                setBackgroundColor(color(R.color.surface2))
-                setTextColor(Color.parseColor("#D7D0E0"))
-                setPadding(dp(10), dp(6), dp(10), dp(6))
-                setOnClickListener {
-                    selectedTrait = if (selectedTrait == label) null else label
-                    refreshTraitChipColors()
-                    load { AniListApi.search(if (selectedTrait.isNullOrBlank()) "" else label) }
-                }
-            }
-            traitRow.addView(b)
-        }
-        traitScroll.addView(traitRow)
-        header.addView(traitScroll)
-        root.addView(header)
 
         fun refreshTraitChipColors() {
             for (i in 0 until traitRow.childCount) {
@@ -91,6 +74,26 @@ class DiscoverFragment : Fragment() {
                 b.setTextColor(if (isSel) Color.WHITE else Color.parseColor("#D7D0E0"))
             }
         }
+
+        fun load(label: String, fn: () -> List<AnimeItem>) { showLoading(); exec.execute { val r = fn(); main.post { if (isAdded) show(r, label) } } }
+
+        TRAIT_CHIPS.forEach { (label, accent) ->
+            val b = Button(ctx).apply {
+                text = label; textSize = 11f
+                setBackgroundColor(color(R.color.surface2))
+                setTextColor(Color.parseColor("#D7D0E0"))
+                setPadding(dp(10), dp(6), dp(10), dp(6))
+                setOnClickListener {
+                    selectedTrait = if (selectedTrait == label) null else label
+                    refreshTraitChipColors()
+                    load("Filter: $label") { AniListApi.search(if (selectedTrait.isNullOrBlank()) "" else label) }
+                }
+            }
+            traitRow.addView(b)
+        }
+        traitScroll.addView(traitRow)
+        header.addView(traitScroll)
+        root.addView(header)
 
         val listLayout = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(8), dp(16), dp(16)) }
         val scroll = ScrollView(ctx).apply { addView(listLayout) }
@@ -108,7 +111,6 @@ class DiscoverFragment : Fragment() {
             }
             items.forEach { item -> listLayout.addView(animeRow(item)) }
         }
-        fun load(label: String, fn: () -> List<AnimeItem>) { showLoading(); exec.execute { val r = fn(); main.post { if (isAdded) show(r, label) } } }
 
         bTrending.setOnClickListener { load("Trending now") { AniListApi.trending() } }
         bSeasonal.setOnClickListener { load("Seasonal") { AniListApi.seasonal() } }

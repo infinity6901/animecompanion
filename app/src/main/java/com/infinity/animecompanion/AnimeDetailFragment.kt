@@ -200,4 +200,5 @@ class AnimeDetailFragment : DialogFragment() {
         setPadding(0, dp(10), 0, dp(4))
     }
     private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
+    private fun color(id: Int): Int = ContextCompat.getColor(requireContext(), id)
 }
