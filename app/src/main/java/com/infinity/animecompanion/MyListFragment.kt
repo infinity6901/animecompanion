@@ -230,8 +230,8 @@ class MyListFragment : Fragment() {
             .show()
     }
 
-    private fun getString(id: Int): String = requireContext().getString(id)
-    private fun getString(id: Int, vararg args: Any): String = requireContext().getString(id, *args)
+    private fun resString(id: Int): String = requireContext().getString(id)
+    private fun resString(id: Int, vararg args: Any): String = requireContext().getString(id, *args)
     private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
     private fun color(id: Int): Int = ContextCompat.getColor(requireContext(), id)
 }
