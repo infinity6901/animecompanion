@@ -76,8 +76,8 @@ class GuessAdapter(private var items: List<GuessCharacter>) : RecyclerView.Adapt
             val lp = RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
             lp.bottomMargin = dp(ctx,8); layoutParams = lp
         }
-        val name = TextView(ctx).apply { setTextColor(Color.WHITE); textSize = 17f; id = 1001 }
-        val meta = TextView(ctx).apply { setTextColor(Color.parseColor("#C9BED8")); textSize = 13f; id = 1002 }
+        val name = TextView(ctx).apply { setTextColor(Color.WHITE); textSize = 17f; id = View.generateViewId() }
+        val meta = TextView(ctx).apply { setTextColor(Color.parseColor("#C9BED8")); textSize = 13f; id = View.generateViewId() }
         card.addView(name); card.addView(meta)
         return GuessVH(card, name, meta)
     }
