@@ -22,6 +22,7 @@ class BlurQuizFragment : Fragment() {
     private var candidates: List<GuessCharacter> = emptyList()
     private var blurBitmap: Bitmap? = null
     private var score = 0
+    private var attempts = 0
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         val ctx = requireContext()
