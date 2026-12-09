@@ -1,6 +1,6 @@
 # AnimeDotComReborn - Recovery Comparison & Improvement Plan
 
-> **STATUS UPDATE (Phase log):** Phase 1+2 ✅ green · Phase 3 ✅ green · Phase 4 ✅ green · Phase 5 ✅ green (fixed BottomNavigationView max-5 crash + build file restore) · Phase 6 ✅ green (feed/notifications/DM). CI workflow `qa-build-test.yml` green end-to-end on all stages for latest runs.
+> **STATUS UPDATE (Phase log):** Phase 1+2 ✅ green · Phase 3 ✅ green · Phase 4 ✅ green · Phase 5 ✅ green (fixed BottomNavigationView max-5 crash + build file restore) · Phase 6 ✅ green (feed/notifications/DM). CI workflow `qa-build-test.yml` green end-to-end on all stages for latest runs. Phase 8 (library tools: stats, backup/restore, CSV, AniList/MAL import) added on branch `claude/library-tools`; maps to the original's onboarding import operations (`AndroidOnboardingAniListPreview`, `AndroidOnboardingMalPreview`) using public data only.
 
 This document compares **(A) the original Anime.com app** (`com.anime.dotcom` v1.8.0/208), **(B) the new recovered bundle** (`C:\Users\souga\Downloads\Anime_decompiled.zip`), **(C) our existing recovered copy** (`C:\SOUGATA\REA\Anime.com-recovered`), and **(D) our current app** (`C:\SOUGATA\REA\AnimeDotComReborn`, `com.infinity.animecompanion` v1.0/1). It then lays out a prioritized plan to move closer to a functional 1:1 clone.
 

@@ -24,6 +24,11 @@ class MoreFragment : Fragment() {
         root.addView(title("More"))
         root.addView(body("Anime.com Reborn - a functional companion built from recovered Anime.com assets/data, plus live anime discovery via AniList and the real anime.com site."))
 
+        root.addView(section("Your library"))
+        root.addView(card("Library tools", "Stats, encrypted backup / restore, CSV export, and import from AniList or a MyAnimeList export.") {
+            parentFragmentManager.beginTransaction().replace(R.id.content, ToolsFragment()).addToBackStack(null).commit()
+        })
+
         root.addView(section("Explore"))
         root.addView(card("Open anime.com (in-app browser)", "Full anime.com website experience inside the app.") {
             parentFragmentManager.beginTransaction().replace(R.id.content, BrowseFragment()).addToBackStack(null).commit()
