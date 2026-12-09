@@ -1,25 +1,30 @@
 # Anime.com Reborn (recovered companion)
 
-A small offline Android app rebuilt from data recovered from **Anime.com** (com.anime.dotcom, v1.8.0, versionCode 208).
+A functional Android companion/rebuild built from data recovered from **Anime.com** (`com.anime.dotcom` v1.8.0, versionCode 208).
 
-## What this is
-- A clean-room companion/viewer app built from recovered assets/data (not the original proprietary app source).
-- Includes recovered content found in the APK/XAPK:
-  - guess-pool character data (guess-pool.json)
-  - Apothecary word puzzle data (ApothecaryWordPuzzleDailyOrder.json, ApothecaryWordPuzzleValidGuesses.json)
-  - recovered landing posters / assets / manifest
+> **Note:** This is a fan-made rebuild for offline/local functionality. The original app's private backend (Firebase auth, private GraphQL, chat, notifications, shop/billing) is not recoverable from the APK alone, so this app uses recovered assets, local data, public APIs, and the real anime.com site.
 
 ## Features
-- Home: summary of recovered content
-- Guess Pool: searchable list of recovered characters/franchises/aliases
-- Word Puzzle: playable 5-letter puzzle using recovered word lists
-- Recovered assets browser/preview
+- **Home** — recovered Anime.com landing art, poster carousel, live Trending feed (AniList public API), quick actions.
+- **Discover** — Trending / Seasonal / Popular + live AniList search + genre/trait filter chips + "For You" recommendations + season rail.
+- **My List** — local watchlist tracker (status/progress/score/notes/priority/dates), text import, sort/filter.
+- **Games** — Word Puzzle (Apothecary, real recovered data), Character Guess (real recovered guess pool), **Blur Quiz**, **Quote Quiz**, **Reel / Poster Gallery** (ExoPlayer + recovered stage video + posters).
+- **Profile** — companion avatar dress-up (eye/hat/shirt/pants/shoes/full outfit from recovered `avatar_category_*` drawables), watch stats, aura mock.
+- **Community Feed** — local read-only feed generated from your watchlist + recovered community imagery.
+- **Notifications** — local notification log (list updates, quests, airing alerts; no push backend).
+- **Messages** — DM placeholder → in-app browser to the real anime.com site.
+- **Browse** — in-app WebView to `https://www.anime.com/`.
 
 ## Build
-`powershell
+```
 cd AnimeDotComReborn
-.\gradlew.bat assembleDebug
-`
+./gradlew assembleDebug     # (Windows: .\gradlew.bat assembleDebug)
+```
+
+Release build is signed with the same keystore as debug when `keystore.properties` is present.
 
 ## Source recovery
-Decompiled recovery lives in C:\SOUGATA\REA\Anime.com-recovered (jadx output + extracted assets).
+Decompiled recovery lives in `C:\SOUGATA\REA\Anime.com-recovered` (jadx output + extracted assets) and `C:\Users\souga\Downloads\Anime_decompiled.zip`.
+
+## CI / QA
+GitHub Actions workflow: `.github/workflows/qa-build-test.yml` (Plan → Gate 1 build/unit/lint → Release APK → Stage 2 emulator checks → QA report → Publish).
