@@ -37,6 +37,9 @@ class MoreFragment : Fragment() {
         root.addView(card("Recovered assets browser", "Browse files bundled from the original APK/XAPK.") {
             parentFragmentManager.beginTransaction().replace(R.id.content, AssetsFragment()).addToBackStack(null).commit()
         })
+        root.addView(card("My Profile & Avatar Dress-up", "Companion avatar outfit (eye/hat/shirt/pants/shoes/full), watch stats, aura.") {
+            parentFragmentManager.beginTransaction().replace(R.id.content, ProfileFragment()).addToBackStack(null).commit()
+        })
 
         root.addView(section("Recovered content"))
         val posters = RecoveredData.authPosters(ctx).size
