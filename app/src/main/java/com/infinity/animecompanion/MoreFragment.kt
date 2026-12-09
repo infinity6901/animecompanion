@@ -40,6 +40,15 @@ class MoreFragment : Fragment() {
         root.addView(card("My Profile & Avatar Dress-up", "Companion avatar outfit (eye/hat/shirt/pants/shoes/full), watch stats, aura.") {
             parentFragmentManager.beginTransaction().replace(R.id.content, ProfileFragment()).addToBackStack(null).commit()
         })
+        root.addView(card("Community Feed", "Local read-only feed generated from your watchlist + recovered community imagery.") {
+            parentFragmentManager.beginTransaction().replace(R.id.content, FeedFragment()).addToBackStack(null).commit()
+        })
+        root.addView(card("Notifications", "Local notification log - list updates, quest reminders and airing alerts.") {
+            parentFragmentManager.beginTransaction().replace(R.id.content, NotificationsFragment()).addToBackStack(null).commit()
+        })
+        root.addView(card("Messages / Direct Messages (placeholder)", "Original app had DM/chat - backend not recoverable; use in-app browser to the real site.") {
+            parentFragmentManager.beginTransaction().replace(R.id.content, BrowseFragment()).addToBackStack(null).commit()
+        })
 
         root.addView(section("Recovered content"))
         val posters = RecoveredData.authPosters(ctx).size
